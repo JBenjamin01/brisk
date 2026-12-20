@@ -1,0 +1,54 @@
+# Reminders
+
+## Goal
+
+Notify every household member on the day a car is due, and stop notifying once anyone has started it —
+without running a server.
+
+## Design
+
+```mermaid
+sequenceDiagram
+  participant App as Brisk (foreground)
+  participant WM as WorkManager (every ~2 h)
+  participant FS as Firestore
+  participant OS as Android notifications
+
+  App->>FS: listen to cars
+  FS-->>App: snapshot
+  App->>OS: cancel all · schedule one alarm per car at reminder time on its due day
+  Note over WM: app closed
+  WM->>FS: fetch cars (one-shot)
+  FS-->>WM: current state
+  WM->>OS: reschedule (cancels alarms for cars already started)
+```
+
+1. **Scheduling is a pure function of state.** `ReminderPlanner` takes the cars, the reminder time and
+   the clock, and returns a list of `PlannedReminder(id, carId, fireAt, kind)`. It is unit tested.
+2. **Applying a plan** cancels previously scheduled ids and schedules the new set with
+   `flutter_local_notifications` (`zonedSchedule`, exact-while-idle when permitted, inexact otherwise).
+3. **Triggers:** every cars snapshot while the app runs, app start, device boot, and a periodic
+   WorkManager task (~2 h) that signs in, reads the household's cars once and re-applies the plan.
+
+## Kinds
+
+| Kind | When |
+|---|---|
+| `due` | Due day at the reminder time (default 08:00). If that moment already passed today, in 1 minute. |
+| `overdue` | Every following day at the reminder time while the car stays overdue (max 3 days ahead scheduled). |
+
+Notification ids are derived from `hash(carId, kind, date)` so re-applying the same plan is idempotent.
+
+## Permissions (Android 13+)
+
+- `POST_NOTIFICATIONS` requested after onboarding, with an explanation screen first.
+- `SCHEDULE_EXACT_ALARM` is optional; without it reminders may arrive a few minutes late.
+- `RECEIVE_BOOT_COMPLETED` to restore alarms after reboot.
+
+## Known limitations
+
+- Aggressive battery managers (some OEMs) may delay the periodic task. The already-scheduled alarm still
+  fires; the worst case is a reminder for a car someone started in the last ~2 hours. The settings
+  screen links to the battery-optimization page.
+- No push from other devices; real-time cancellation would need Cloud Functions + FCM, which requires
+  the paid Blaze plan. Tracked as a possible future improvement.

@@ -1,0 +1,78 @@
+# Data model
+
+## Firestore collections
+
+```
+households/{householdId}
+│  name: string
+│  joinCode: string            # "K7P2QX9M" — current invitation code
+│  createdAt: timestamp
+│  createdBy: uid
+│
+├─ members/{uid}
+│     displayName: string      # 1–30 chars
+│     joinCode: string         # code used to join (validated by rules)
+│     joinedAt: timestamp
+│
+└─ cars/{carId}
+   │  name: string             # 1–40 chars
+   │  intervalDays: int        # 1–60
+   │  lastStartedAt: timestamp | null
+   │  lastStartedBy: string | null      # display name, denormalized
+   │  lastStartId: string | null
+   │  createdAt: timestamp
+   │
+   └─ starts/{startId}
+         startedAt: timestamp
+         startedBy: string     # display name
+         uid: string
+         recordedAt: timestamp # when it was entered (differs for back-dated starts)
+
+joinCodes/{code}
+   householdId: string         # lookup table, readable one document at a time
+```
+
+### Why this shape
+
+- **`starts` is a sub-collection, not an array.** History grows without bound; an array would
+  eventually hit Firestore's 1 MiB document limit and forces read-modify-write on every start.
+- **`lastStartedAt` is denormalized on the car.** The home screen needs only the `cars` collection —
+  one listener, no joins. A batched write updates the car and adds the start record atomically.
+- **`joinCodes` lookup table.** Lets a device find a household from a code without being able to list
+  households. Rotating a code replaces this document and the household's `joinCode`.
+
+## Domain entities
+
+```dart
+class Car {
+  final String id;
+  final String name;
+  final int intervalDays;
+  final DateTime? lastStartedAt;
+  final String? lastStartedBy;
+}
+
+class StartRecord {
+  final String id;
+  final DateTime startedAt;
+  final String startedBy;
+}
+
+enum CarUrgency { overdue, dueToday, upcoming, neverStarted }
+```
+
+`CarSchedule` (pure) computes `dueDate`, `daysLeft`, `urgency` and progress for a car at a given clock time.
+
+## Write operations
+
+| Action | Writes |
+|---|---|
+| Record start | Batch: create `starts/{id}`; update car `lastStartedAt`, `lastStartedBy`, `lastStartId` **only if newer** than the current value. |
+| Undo start | Batch: delete `starts/{id}`; restore the car's previous `last*` fields. |
+| Delete car | Delete `starts` documents, then the car. |
+| Rotate code | Batch: delete old `joinCodes/{old}`, create `joinCodes/{new}`, update household `joinCode`. |
+
+## Local storage (device only)
+
+`shared_preferences`: current `householdId`, display name, reminder time, reminders enabled,
+last scheduled notification ids.

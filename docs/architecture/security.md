@@ -1,0 +1,46 @@
+# Security model
+
+## Threats considered
+
+| Threat | Mitigation |
+|---|---|
+| A stranger lists or reads other households. | Households are readable only by members; `households` cannot be listed. |
+| Someone guesses a join code. | 8 characters from a 31-symbol alphabet ≈ 8.5 × 10¹¹ combinations; `joinCodes` can be read only by exact id, never listed. Codes can be rotated. |
+| A member writes malformed data. | Rules validate field types, lengths and ranges on every write. |
+| A member impersonates another member's start. | `starts.uid` must equal `request.auth.uid`. |
+| Leaked Firebase config. | The config is not a secret; protection comes from the rules. It is still kept out of the public repo to avoid quota abuse. |
+| Lost signing key. | Keystore stored outside the repo, backed up privately; CI receives it as an encrypted secret. |
+
+## Firestore rules (outline)
+
+```
+isSignedIn()            := request.auth != null
+isMember(hid)           := exists(/households/$(hid)/members/$(request.auth.uid))
+
+joinCodes/{code}
+  get:    isSignedIn()
+  list:   false
+  create: isSignedIn() && creating the household in the same batch
+  delete: isMember(resource.data.householdId)
+
+households/{hid}
+  get, update: isMember(hid)
+  create:      isSignedIn() && createdBy == uid
+  list, delete: false
+
+households/{hid}/members/{uid}
+  read:   isMember(hid)
+  create: uid == request.auth.uid && joinCode == households/{hid}.joinCode
+  update: uid == request.auth.uid  (display name only)
+  delete: uid == request.auth.uid
+
+households/{hid}/cars/{carId}            read/write: isMember(hid) + schema validation
+households/{hid}/cars/{carId}/starts/{s} read/create/delete: isMember(hid); uid == request.auth.uid
+```
+
+The full rules live in `firestore.rules` and are covered by emulator tests in `firestore-tests/`.
+
+## Privacy
+
+Only a self-chosen display name is stored. No email, phone number, contacts or location.
+Anonymous accounts are per device; reinstalling the app means joining again with the code.
