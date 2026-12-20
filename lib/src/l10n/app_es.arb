@@ -1,0 +1,9 @@
+{
+  "@@locale": "es",
+  "appTitle": "Brisk",
+  "urgencyNeverStarted": "Nunca encendido",
+  "urgencyDueToday": "Toca hoy",
+  "urgencyDaysLeft": "{count, plural, =1{Toca mañana} other{Toca en {count} días}}",
+  "urgencyOverdue": "{count, plural, =1{1 día de atraso} other{{count} días de atraso}}",
+  "actionStartedNow": "Lo prendí"
+}

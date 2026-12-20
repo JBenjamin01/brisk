@@ -55,3 +55,6 @@ lib/firebase_options.dart
 # Symbolication / obfuscation
 app.*.symbols
 app.*.map.json
+
+# Generated localizations (flutter gen-l10n)
+lib/src/l10n/generated/
