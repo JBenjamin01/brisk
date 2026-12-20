@@ -1,0 +1,19 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - lib/src/l10n/generated/**
+    - lib/firebase_options.dart
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    # Public API docs are not useful for an application package.
+    public_member_api_docs: false
+    # Line width is owned by `dart format`; long string literals are allowed.
+    lines_longer_than_80_chars: false
