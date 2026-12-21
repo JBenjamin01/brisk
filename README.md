@@ -42,6 +42,9 @@ remembers who started which one, or when. Brisk keeps that answer in one shared 
 - **Spanish and English**, light and dark theme: follow the phone or pick them in Settings.
 - **Your sound, your vibration.** A car-key chirp by default, other bundled sounds or one from your files;
   pick the vibration and try it on the spot.
+- **Alarm mode.** When a car is due, the reminder can ring like an alarm clock until someone handles it,
+  even with the phone on silent.
+- **Vroom.** Recording a start plays an engine starting (or your own sound, or nothing).
 
 ## Install
 

@@ -27,9 +27,20 @@ Short loops: alarm mode repeats them until the reminder is handled.
 The raw resources are only referenced by name from Dart, so `res/raw/keep.xml` keeps them through
 release resource shrinking.
 
+## Start sound (`assets/sounds`)
+
+Played in the app when someone records a start, at media volume and without pausing music.
+
+| Asset | In the app | Source |
+|---|---|---|
+| `engine_start.ogg` | Engine (default) | Crank from [Engine_Start](https://freesound.org/s/421000/) by CogFireStudios, idle from [Car Engine Start](https://freesound.org/s/405322/) by tbsounddesigns; crossfaded and cut to 2 s with a fade-out |
+
 ## Custom sounds
 
 A sound picked from the phone's files is copied through MediaStore into `Notifications/Brisk` (or
 `Alarms/Brisk` for alarm mode), where
 the notification system (another process) can play it. This needs Android 10 or newer; older phones
 keep the bundled sounds and the phone's own.
+
+A custom start sound is simply copied into the app's own storage (`start_sound/`), since only the app
+plays it; files longer than 5 seconds are cut there.
