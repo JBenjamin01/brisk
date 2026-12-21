@@ -80,5 +80,15 @@
   "actionLeaveHousehold": "Salir de la casa",
   "leaveHouseholdTitle": "¿Salir de {name}?",
   "leaveHouseholdBody": "Dejarás de ver sus autos en este celular. Para volver necesitarás un código de invitación.",
-  "actionLeave": "Salir"
+  "actionLeave": "Salir",
+  "reminderChannelName": "Recordatorios",
+  "reminderChannelDescription": "Avisos cuando toca prender un auto",
+  "reminderDueTitle": "Toca prender {car}",
+  "reminderDueBody": "Le toca hoy. Marca \"Lo prendí\" cuando lo hagas.",
+  "reminderOverdueTitle": "{car} sigue sin prenderse",
+  "reminderOverdueBody": "{days, plural, =1{Lleva 1 día de retraso.} other{Lleva {days} días de retraso.}}",
+  "reminderPermissionTitle": "¿Activar recordatorios?",
+  "reminderPermissionBody": "Brisk te avisará el día que toque prender cada auto, aunque no abras la app.",
+  "actionNotNow": "Ahora no",
+  "actionTurnOn": "Activar"
 }
