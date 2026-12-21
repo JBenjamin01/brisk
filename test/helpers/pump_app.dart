@@ -6,6 +6,7 @@ import 'package:brisk/src/features/cars/data/in_memory_car_repository.dart';
 import 'package:brisk/src/features/cars/domain/car.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,7 @@ extension PumpApp on WidgetTester {
     List<Car> cars = const [],
     Clock? clock,
     Locale locale = const Locale('es'),
+    List<Override> overrides = const [],
   }) async {
     final repository = InMemoryCarRepository(seed: cars);
     addTearDown(repository.dispose);
@@ -30,6 +32,7 @@ extension PumpApp on WidgetTester {
         overrides: [
           carRepositoryProvider.overrideWithValue(repository),
           clockProvider.overrideWithValue(clock ?? FixedClock(testNow)),
+          ...overrides,
         ],
         child: MaterialApp(
           theme: BriskTheme.light(),
