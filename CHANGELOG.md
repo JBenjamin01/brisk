@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Added
+
+- App icon: a steering wheel whose top spoke is a power symbol, as an adaptive icon with a themed
+  (monochrome) layer.
+- Notifications use the Brisk small icon and brand color.
+- Branded launch screen, matched by the in-app loading screen so startup has no visual jump.
+- README with screenshots and an installation guide for the household.
+- Signed release APK: publishing a GitHub release builds the APK with the release key and attaches it
+  with its SHA-256 checksum ([docs/releasing.md](docs/releasing.md)).
+
+### Changed
+
+- Release builds fail instead of falling back to the debug key when CI requires release signing.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added
@@ -25,6 +41,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 
 - CI caches Gradle and retries the APK build, so Maven Central rate limits no longer fail it.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added
@@ -65,7 +82,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Material 3 light/dark theme with urgency colors.
 - Spanish and English localization; Spanish is the fallback.
 
-[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JBenjamin01/brisk/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/JBenjamin01/brisk/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JBenjamin01/brisk/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JBenjamin01/brisk/compare/v0.1.0...v0.2.0
