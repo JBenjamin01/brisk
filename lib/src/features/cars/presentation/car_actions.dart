@@ -5,12 +5,13 @@ import 'package:brisk/src/features/cars/domain/car.dart';
 import 'package:brisk/src/features/cars/domain/car_repository.dart';
 import 'package:brisk/src/features/cars/domain/start_record.dart';
 import 'package:brisk/src/features/cars/presentation/car_form_sheet.dart';
+import 'package:brisk/src/features/household/application/session_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Display name of the person using this device.
-///
-/// `null` until onboarding stores one; starts are then recorded without a name.
-final currentMemberNameProvider = Provider<String?>((ref) => null);
+/// Display name of the person using this device, as chosen in onboarding.
+final currentMemberNameProvider = Provider<String?>(
+  (ref) => ref.watch(sessionProvider.select((s) => s.value?.displayName)),
+);
 
 /// User-initiated operations on cars.
 final class CarActions {

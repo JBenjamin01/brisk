@@ -4,6 +4,9 @@ import 'package:brisk/src/core/providers.dart';
 import 'package:brisk/src/features/cars/data/car_repository_provider.dart';
 import 'package:brisk/src/features/cars/data/in_memory_car_repository.dart';
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/household/data/household_providers.dart';
+import 'package:brisk/src/features/household/data/session_stores.dart';
+import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -12,6 +15,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Default "now" for widget tests: Wednesday 10 June 2026, 14:00.
 final testNow = DateTime(2026, 6, 10, 14);
+
+/// Session of the device in widget tests: already inside a household.
+const testSession = Session(householdId: 'house-1', displayName: 'Ana');
 
 extension PumpApp on WidgetTester {
   /// Pumps [widget] inside a localized, themed app with fake dependencies.
@@ -32,6 +38,9 @@ extension PumpApp on WidgetTester {
         overrides: [
           carRepositoryProvider.overrideWithValue(repository),
           clockProvider.overrideWithValue(clock ?? FixedClock(testNow)),
+          sessionStoreProvider.overrideWithValue(
+            InMemorySessionStore(testSession),
+          ),
           ...overrides,
         ],
         child: MaterialApp(
