@@ -6,6 +6,8 @@ import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/local_notification_scheduler.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
+import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
+import 'package:brisk/src/features/settings/data/app_preferences_stores.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -50,8 +52,12 @@ Future<void> syncRemindersInBackground() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
   }
+  final preferences = await SharedPreferencesAppPreferencesStore().load();
   final sync = ReminderSync(
-    scheduler: LocalNotificationScheduler(NotificationsPlatform()),
+    scheduler: LocalNotificationScheduler(
+      NotificationsPlatform(),
+      strings: () => localizationsForLanguage(preferences.language),
+    ),
     clock: const SystemClock(),
   );
 

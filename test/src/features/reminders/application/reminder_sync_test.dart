@@ -12,6 +12,9 @@ import 'package:brisk/src/features/reminders/application/reminder_providers.dart
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
+import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
+import 'package:brisk/src/features/settings/data/app_preferences_stores.dart';
+import 'package:brisk/src/features/settings/domain/app_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,6 +75,9 @@ void main() {
           carRepositoryProvider.overrideWithValue(cars),
           reminderSchedulerProvider.overrideWithValue(scheduler),
           reminderSettingsStoreProvider.overrideWithValue(settingsStore),
+          appPreferencesStoreProvider.overrideWithValue(
+            InMemoryAppPreferencesStore(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -90,6 +96,16 @@ void main() {
       await pumpEventQueue();
 
       expect(scheduler.last!.first.fireAt, DateTime(2026, 6, 13, 8));
+    });
+
+    test('re-applies the plan when the language changes', () async {
+      final before = scheduler.plans.length;
+      await container
+          .read(appPreferencesProvider.notifier)
+          .setLanguage(AppLanguage.english);
+      await pumpEventQueue();
+
+      expect(scheduler.plans.length, before + 1);
     });
 
     test('follows changes to the reminder settings', () async {
