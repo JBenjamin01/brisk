@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:brisk/src/app/router.dart';
+import 'package:brisk/src/app/splash.dart';
 import 'package:brisk/src/app/theme.dart';
 import 'package:brisk/src/core/firebase/firebase_providers.dart';
 import 'package:brisk/src/features/household/application/current_household.dart';
@@ -31,7 +32,7 @@ class BriskApp extends ConsumerWidget {
         supportedLocales: briskLocales,
         home: startup.hasError && !startup.isLoading
             ? _StartupError(onRetry: () => ref.invalidate(currentUidProvider))
-            : const _Splash(),
+            : const BriskSplash(),
       );
     }
 
@@ -58,14 +59,6 @@ class BriskApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
     );
   }
-}
-
-class _Splash extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
 }
 
 class _StartupError extends StatelessWidget {

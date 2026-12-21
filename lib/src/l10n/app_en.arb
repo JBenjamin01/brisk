@@ -4,6 +4,10 @@
   "@appTitle": {
     "description": "Application name."
   },
+  "splashLoading": "Opening Brisk…",
+  "@splashLoading": {
+    "description": "Accessibility label of the progress indicator on the startup screen."
+  },
   "urgencyNeverStarted": "Never started",
   "@urgencyNeverStarted": {
     "description": "Status of a car that has no recorded start."
