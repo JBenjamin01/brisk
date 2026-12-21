@@ -5,6 +5,7 @@ import 'package:brisk/src/features/household/application/session_controller.dart
 import 'package:brisk/src/features/household/presentation/household_screen.dart';
 import 'package:brisk/src/features/household/presentation/onboarding_screen.dart';
 import 'package:brisk/src/features/reminders/presentation/reminders_screen.dart';
+import 'package:brisk/src/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +39,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.reminders,
         builder: (context, state) => const RemindersScreen(),
+      ),
+      GoRoute(
+        path: Routes.settings,
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         path: Routes.carPattern,

@@ -7,6 +7,8 @@ import 'package:brisk/src/core/firebase/firebase_providers.dart';
 import 'package:brisk/src/features/household/application/current_household.dart';
 import 'package:brisk/src/features/household/application/session_controller.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
+import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
+import 'package:brisk/src/features/settings/domain/app_preferences.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,19 +16,31 @@ import 'package:material_ui/material_ui.dart';
 class BriskApp extends ConsumerWidget {
   const new({super.key, this.locale});
 
-  /// Forces a locale (tests, previews). Defaults to the device language.
+  /// Forces a locale (tests, previews). Defaults to the language picked in
+  /// the settings, or the device language.
   final Locale? locale;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final startup = ref.watch(appStartupProvider);
+    final preferences = ref.watch(appPreferencesProvider);
+    final chosen = preferences.value ?? AppPreferences.defaults;
+    final locale = this.locale ?? chosen.language.locale;
+    final themeMode = switch (chosen.theme) {
+      AppTheme.system => ThemeMode.system,
+      AppTheme.light => ThemeMode.light,
+      AppTheme.dark => ThemeMode.dark,
+    };
 
-    if (!startup.hasValue) {
+    // Waits for the preferences too, so the app never flashes in the wrong
+    // language or theme.
+    if (!startup.hasValue || preferences.isLoading) {
       return MaterialApp(
         onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,
         theme: BriskTheme.light(),
         darkTheme: BriskTheme.dark(),
+        themeMode: themeMode,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: briskLocales,
@@ -53,6 +67,7 @@ class BriskApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: BriskTheme.light(),
       darkTheme: BriskTheme.dark(),
+      themeMode: themeMode,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: briskLocales,
