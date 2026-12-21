@@ -22,6 +22,11 @@ void main() {
     const preferences = AppPreferences(
       language: AppLanguage.english,
       theme: AppTheme.dark,
+      startSound: StartSound.custom,
+      customStartSound: CustomStartSound(
+        path: '/data/start/v8.mp3',
+        name: 'v8',
+      ),
     );
     await SharedPreferencesAppPreferencesStore().save(preferences);
 

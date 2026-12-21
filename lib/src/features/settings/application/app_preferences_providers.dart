@@ -1,12 +1,21 @@
 import 'dart:ui';
 
 import 'package:brisk/src/features/settings/data/app_preferences_stores.dart';
+import 'package:brisk/src/features/settings/data/start_sound.dart';
 import 'package:brisk/src/features/settings/domain/app_preferences.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final appPreferencesStoreProvider = Provider<AppPreferencesStore>(
   (ref) => SharedPreferencesAppPreferencesStore(),
+);
+
+final startSoundPlayerProvider = Provider<StartSoundPlayer>(
+  (ref) => AudioStartSoundPlayer(),
+);
+
+final startSoundImporterProvider = Provider<StartSoundImporter>(
+  (ref) => const FileStartSoundImporter(),
 );
 
 /// App preferences of this device.
@@ -20,6 +29,12 @@ final class AppPreferencesController extends AsyncNotifier<AppPreferences> {
 
   Future<void> setTheme(AppTheme theme) =>
       _save((preferences) => preferences.copyWith(theme: theme));
+
+  Future<void> setStartSound(StartSound sound, {CustomStartSound? custom}) =>
+      _save(
+        (preferences) =>
+            preferences.copyWith(startSound: sound, customStartSound: custom),
+      );
 
   Future<void> _save(AppPreferences Function(AppPreferences) change) async {
     final next = change(state.value ?? AppPreferences.defaults);

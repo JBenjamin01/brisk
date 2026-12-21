@@ -428,5 +428,17 @@
   "reminderAlarmChannelDescription": "Due reminders in alarm mode",
   "@reminderAlarmChannelDescription": {
     "description": "Description of the alarm notification channel."
+  },
+  "settingsStartSound": "Sound when starting",
+  "@settingsStartSound": {
+    "description": "Setting: sound played when someone records a start."
+  },
+  "startSoundEngine": "Engine",
+  "@startSoundEngine": {
+    "description": "Start sound option: an engine starting."
+  },
+  "startSoundOff": "No sound",
+  "@startSoundOff": {
+    "description": "Start sound option: silence, only a vibration."
   }
 }

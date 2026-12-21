@@ -141,5 +141,8 @@
   "alarmDigital": "Digital",
   "alarmPhone": "La alarma del celular",
   "reminderAlarmChannelName": "Alarmas de recordatorio",
-  "reminderAlarmChannelDescription": "Recordatorios en modo alarma"
+  "reminderAlarmChannelDescription": "Recordatorios en modo alarma",
+  "settingsStartSound": "Sonido al prender",
+  "startSoundEngine": "Motor",
+  "startSoundOff": "Sin sonido"
 }

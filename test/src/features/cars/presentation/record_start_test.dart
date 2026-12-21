@@ -6,9 +6,13 @@ import 'package:brisk/src/features/cars/domain/car_repository.dart';
 import 'package:brisk/src/features/cars/domain/start_record.dart';
 import 'package:brisk/src/features/cars/presentation/car_actions.dart';
 import 'package:brisk/src/features/cars/presentation/home_screen.dart';
+import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
+import 'package:brisk/src/features/settings/domain/app_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_start_sound.dart';
 import '../../../../helpers/pump_app.dart';
 
 void main() {
@@ -70,6 +74,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Hay que prender 1 auto'), findsOneWidget);
+    });
+
+    testWidgets('plays the start sound', (tester) async {
+      await tester.pumpApp(const HomeScreen(), cars: [overdue]);
+      final player = ProviderScope.containerOf(
+        tester.element(find.byType(HomeScreen)),
+      ).read(startSoundPlayerProvider) as FakeStartSoundPlayer;
+
+      await tester.tap(find.text('Lo prendí'));
+      await tester.pumpAndSettle();
+
+      expect(player.played, [StartSound.engine]);
     });
 
     testWidgets('the undo snackbar dismisses itself', (tester) async {
