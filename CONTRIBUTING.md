@@ -53,6 +53,18 @@ flutter run
 - New behaviour comes with tests. Domain logic targets ≥ 90 % coverage.
 - User-facing strings live in `lib/src/l10n/*.arb`, never hard-coded in widgets.
 
+## Firestore security rules
+
+Rules live in `firestore.rules` and are tested against the local emulator (Node 22 and JDK 25):
+
+```bash
+cd firestore-tests
+npm ci
+npm run test:emulator
+```
+
+Any rules change must come with tests in `firestore-tests/rules.test.js`.
+
 ## Architecture changes
 
 Significant technical decisions get an ADR in `docs/adr/` in the same pull request.

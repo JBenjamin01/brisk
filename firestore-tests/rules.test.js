@@ -1,0 +1,328 @@
+// Security rules tests. Run with: npm run test:emulator
+import { readFileSync } from 'node:fs';
+import { after, before, beforeEach, describe, test } from 'node:test';
+
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  Timestamp,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  collection,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
+
+const HOUSE = 'house1';
+const CODE = 'K7P2QX9M';
+
+let env;
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-brisk',
+    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
+  });
+});
+
+after(() => env.cleanup());
+
+beforeEach(() => env.clearFirestore());
+
+const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
+
+/** Seeds a household with `ana` as member and one car, bypassing the rules. */
+async function seed() {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const fs = ctx.firestore();
+    await setDoc(doc(fs, 'households', HOUSE), {
+      name: 'Casa',
+      joinCode: CODE,
+      createdAt: Timestamp.now(),
+      createdBy: 'ana',
+    });
+    await setDoc(doc(fs, 'joinCodes', CODE), { householdId: HOUSE });
+    await setDoc(doc(fs, `households/${HOUSE}/members/ana`), {
+      displayName: 'Ana',
+      joinCode: CODE,
+      joinedAt: Timestamp.now(),
+    });
+    await setDoc(doc(fs, `households/${HOUSE}/cars/car1`), {
+      name: 'Sedan',
+      intervalDays: 3,
+      lastStartedAt: null,
+      lastStartedBy: null,
+      lastStartId: null,
+      createdAt: Timestamp.now(),
+    });
+  });
+}
+
+function createHouseholdBatch(fs, uid, { code = 'AAAABBBB', id = 'new1', name = 'Mi casa' } = {}) {
+  const batch = writeBatch(fs);
+  batch.set(doc(fs, 'households', id), {
+    name,
+    joinCode: code,
+    createdAt: serverTimestamp(),
+    createdBy: uid,
+  });
+  batch.set(doc(fs, 'joinCodes', code), { householdId: id });
+  batch.set(doc(fs, `households/${id}/members/${uid}`), {
+    displayName: 'Creator',
+    joinCode: code,
+    joinedAt: serverTimestamp(),
+  });
+  return batch;
+}
+
+describe('creating a household', () => {
+  test('a signed-in user creates a household, its code and membership atomically', async () => {
+    await assertSucceeds(createHouseholdBatch(db('ana'), 'ana').commit());
+  });
+
+  test('signed-out users cannot create households', async () => {
+    await assertFails(createHouseholdBatch(db(null), 'ana').commit());
+  });
+
+  test('cannot create a household on behalf of someone else', async () => {
+    const fs = db('ana');
+    const batch = createHouseholdBatch(fs, 'ana');
+    batch.set(doc(fs, 'households', 'new1'), {
+      name: 'Mi casa',
+      joinCode: 'AAAABBBB',
+      createdAt: serverTimestamp(),
+      createdBy: 'luis',
+    });
+    await assertFails(batch.commit());
+  });
+
+  test('rejects malformed join codes', async () => {
+    await assertFails(createHouseholdBatch(db('ana'), 'ana', { code: 'AAAA0000' }).commit());
+  });
+
+  test('cannot take over an existing join code', async () => {
+    await seed();
+    await assertFails(createHouseholdBatch(db('mallory'), 'mallory', { code: CODE }).commit());
+  });
+});
+
+describe('joining', () => {
+  beforeEach(seed);
+
+  test('anyone signed in can look up a code by exact id', async () => {
+    const snap = await assertSucceeds(getDoc(doc(db('luis'), 'joinCodes', CODE)));
+    if (snap.data().householdId !== HOUSE) throw new Error('wrong household');
+  });
+
+  test('join codes cannot be listed', async () => {
+    await assertFails(getDocs(collection(db('luis'), 'joinCodes')));
+  });
+
+  test('a user with the current code can join', async () => {
+    await assertSucceeds(
+      setDoc(doc(db('luis'), `households/${HOUSE}/members/luis`), {
+        displayName: 'Luis',
+        joinCode: CODE,
+        joinedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  test('a wrong code is rejected', async () => {
+    await assertFails(
+      setDoc(doc(db('luis'), `households/${HOUSE}/members/luis`), {
+        displayName: 'Luis',
+        joinCode: 'ZZZZZZZZ',
+        joinedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  test('cannot add someone else as a member', async () => {
+    await assertFails(
+      setDoc(doc(db('luis'), `households/${HOUSE}/members/eve`), {
+        displayName: 'Eve',
+        joinCode: CODE,
+        joinedAt: serverTimestamp(),
+      }),
+    );
+  });
+});
+
+describe('household privacy', () => {
+  beforeEach(seed);
+
+  test('members read the household, members and cars', async () => {
+    const fs = db('ana');
+    await assertSucceeds(getDoc(doc(fs, 'households', HOUSE)));
+    await assertSucceeds(getDocs(collection(fs, `households/${HOUSE}/members`)));
+    await assertSucceeds(getDocs(collection(fs, `households/${HOUSE}/cars`)));
+  });
+
+  test('outsiders read nothing', async () => {
+    const fs = db('eve');
+    await assertFails(getDoc(doc(fs, 'households', HOUSE)));
+    await assertFails(getDocs(collection(fs, `households/${HOUSE}/members`)));
+    await assertFails(getDocs(collection(fs, `households/${HOUSE}/cars`)));
+    await assertFails(getDocs(collection(fs, 'households')));
+  });
+
+  test('outsiders cannot write cars', async () => {
+    await assertFails(updateDoc(doc(db('eve'), `households/${HOUSE}/cars/car1`), { name: 'Hacked' }));
+  });
+
+  test('households cannot be deleted', async () => {
+    await assertFails(deleteDoc(doc(db('ana'), 'households', HOUSE)));
+  });
+});
+
+describe('rotating the code', () => {
+  beforeEach(seed);
+
+  test('a member replaces the code atomically', async () => {
+    const fs = db('ana');
+    const batch = writeBatch(fs);
+    batch.update(doc(fs, 'households', HOUSE), { joinCode: 'NEWCDDE2' });
+    batch.set(doc(fs, 'joinCodes', 'NEWCDDE2'), { householdId: HOUSE });
+    batch.delete(doc(fs, 'joinCodes', CODE));
+    await assertSucceeds(batch.commit());
+  });
+
+  test('outsiders cannot rotate the code', async () => {
+    const fs = db('eve');
+    const batch = writeBatch(fs);
+    batch.update(doc(fs, 'households', HOUSE), { joinCode: 'EVEEEEEE' });
+    batch.set(doc(fs, 'joinCodes', 'EVEEEEEE'), { householdId: HOUSE });
+    await assertFails(batch.commit());
+  });
+
+  test('members cannot change who created the household', async () => {
+    await assertFails(updateDoc(doc(db('ana'), 'households', HOUSE), { createdBy: 'eve' }));
+  });
+});
+
+describe('members', () => {
+  beforeEach(seed);
+
+  test('a member renames only themselves', async () => {
+    await assertSucceeds(updateDoc(doc(db('ana'), `households/${HOUSE}/members/ana`), { displayName: 'Ana M.' }));
+  });
+
+  test('display names are validated', async () => {
+    await assertFails(updateDoc(doc(db('ana'), `households/${HOUSE}/members/ana`), { displayName: '' }));
+    await assertFails(
+      updateDoc(doc(db('ana'), `households/${HOUSE}/members/ana`), { displayName: 'x'.repeat(31) }),
+    );
+  });
+
+  test('a member can leave, but cannot remove others', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `households/${HOUSE}/members/luis`), {
+        displayName: 'Luis',
+        joinCode: CODE,
+        joinedAt: Timestamp.now(),
+      }),
+    );
+    await assertFails(deleteDoc(doc(db('luis'), `households/${HOUSE}/members/ana`)));
+    await assertSucceeds(deleteDoc(doc(db('luis'), `households/${HOUSE}/members/luis`)));
+  });
+});
+
+describe('cars', () => {
+  beforeEach(seed);
+
+  const carDoc = (fs, id = 'car2') => doc(fs, `households/${HOUSE}/cars/${id}`);
+  const validCar = () => ({
+    name: 'Pickup',
+    intervalDays: 3,
+    lastStartedAt: null,
+    lastStartedBy: null,
+    lastStartId: null,
+    createdAt: serverTimestamp(),
+  });
+
+  test('members add valid cars', async () => {
+    await assertSucceeds(setDoc(carDoc(db('ana')), validCar()));
+  });
+
+  test('car fields are validated', async () => {
+    const fs = db('ana');
+    await assertFails(setDoc(carDoc(fs), { ...validCar(), intervalDays: 0 }));
+    await assertFails(setDoc(carDoc(fs), { ...validCar(), intervalDays: 61 }));
+    await assertFails(setDoc(carDoc(fs), { ...validCar(), intervalDays: 2.5 }));
+    await assertFails(setDoc(carDoc(fs), { ...validCar(), name: '' }));
+    await assertFails(setDoc(carDoc(fs), { ...validCar(), name: 'x'.repeat(41) }));
+    await assertFails(setDoc(carDoc(fs), { ...validCar(), extra: true }));
+  });
+
+  test('createdAt is immutable', async () => {
+    await assertFails(
+      updateDoc(doc(db('ana'), `households/${HOUSE}/cars/car1`), { createdAt: Timestamp.fromMillis(0) }),
+    );
+  });
+
+  test('members update and delete cars', async () => {
+    const fs = db('ana');
+    await assertSucceeds(updateDoc(doc(fs, `households/${HOUSE}/cars/car1`), { intervalDays: 5 }));
+    await assertSucceeds(deleteDoc(doc(fs, `households/${HOUSE}/cars/car1`)));
+  });
+});
+
+describe('starts', () => {
+  beforeEach(seed);
+
+  const startDoc = (fs, id = 's1') => doc(fs, `households/${HOUSE}/cars/car1/starts/${id}`);
+  const validStart = (uid = 'ana', startedAt = Timestamp.now()) => ({
+    startedAt,
+    startedBy: 'Ana',
+    uid,
+    recordedAt: serverTimestamp(),
+  });
+
+  test('a member records a start together with the car update', async () => {
+    const fs = db('ana');
+    const now = Timestamp.now();
+    const batch = writeBatch(fs);
+    batch.set(startDoc(fs), validStart('ana', now));
+    batch.update(doc(fs, `households/${HOUSE}/cars/car1`), {
+      lastStartedAt: now,
+      lastStartedBy: 'Ana',
+      lastStartId: 's1',
+    });
+    await assertSucceeds(batch.commit());
+  });
+
+  test('back-dated starts are allowed', async () => {
+    const yesterday = Timestamp.fromMillis(Date.now() - 24 * 3600 * 1000);
+    await assertSucceeds(setDoc(startDoc(db('ana')), validStart('ana', yesterday)));
+  });
+
+  test('starts far in the future are rejected', async () => {
+    const tomorrow = Timestamp.fromMillis(Date.now() + 24 * 3600 * 1000);
+    await assertFails(setDoc(startDoc(db('ana')), validStart('ana', tomorrow)));
+  });
+
+  test('cannot record a start as another user', async () => {
+    await assertFails(setDoc(startDoc(db('ana')), validStart('luis')));
+  });
+
+  test('starts are immutable but deletable by members', async () => {
+    const fs = db('ana');
+    await assertSucceeds(setDoc(startDoc(fs), validStart()));
+    await assertFails(updateDoc(startDoc(fs), { startedBy: 'Otro' }));
+    await assertSucceeds(deleteDoc(startDoc(fs)));
+  });
+
+  test('outsiders cannot read or write starts', async () => {
+    const fs = db('eve');
+    await assertFails(getDocs(collection(fs, `households/${HOUSE}/cars/car1/starts`)));
+    await assertFails(setDoc(startDoc(fs), validStart('eve')));
+  });
+});

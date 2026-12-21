@@ -1,0 +1,138 @@
+rules_version = '2';
+
+// Security model: docs/architecture/security.md
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(householdId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/households/$(householdId)/members/$(request.auth.uid));
+    }
+
+    function household(householdId) {
+      return get(/databases/$(database)/documents/households/$(householdId)).data;
+    }
+
+    function onlyKeys(allowed) {
+      return request.resource.data.keys().hasOnly(allowed);
+    }
+
+    function validString(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function validJoinCode(code) {
+      return code is string && code.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$');
+    }
+
+    // ---------------------------------------------------------------- codes
+    // Lookup table from join code to household. Readable one document at a
+    // time by exact id, never listable.
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+
+      allow create: if signedIn()
+        && validJoinCode(code)
+        && onlyKeys(['householdId'])
+        && (
+          // Created together with a brand-new household by its creator...
+          getAfter(/databases/$(database)/documents/households/$(request.resource.data.householdId)).data.createdBy == request.auth.uid
+          // ...or by a member rotating the code.
+          || isMember(request.resource.data.householdId)
+        )
+        && getAfter(/databases/$(database)/documents/households/$(request.resource.data.householdId)).data.joinCode == code;
+
+      allow delete: if isMember(resource.data.householdId);
+      allow update: if false;
+    }
+
+    // ----------------------------------------------------------- households
+    match /households/{householdId} {
+      allow get: if isMember(householdId);
+      allow list: if false;
+
+      allow create: if signedIn()
+        && onlyKeys(['name', 'joinCode', 'createdAt', 'createdBy'])
+        && request.resource.data.createdBy == request.auth.uid
+        && validString(request.resource.data.name, 40)
+        && validJoinCode(request.resource.data.joinCode)
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinCode));
+
+      // Members may rename the household or rotate its code.
+      allow update: if isMember(householdId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'joinCode'])
+        && validString(request.resource.data.name, 40)
+        && validJoinCode(request.resource.data.joinCode);
+
+      allow delete: if false;
+
+      // ------------------------------------------------------------ members
+      match /members/{uid} {
+        allow read: if isMember(householdId);
+
+        // Joining requires knowing the household's current code.
+        allow create: if signedIn()
+          && uid == request.auth.uid
+          && onlyKeys(['displayName', 'joinCode', 'joinedAt'])
+          && validString(request.resource.data.displayName, 30)
+          && request.resource.data.joinedAt == request.time
+          && request.resource.data.joinCode == getAfter(/databases/$(database)/documents/households/$(householdId)).data.joinCode;
+
+        allow update: if uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+          && validString(request.resource.data.displayName, 30);
+
+        allow delete: if uid == request.auth.uid;
+      }
+
+      // --------------------------------------------------------------- cars
+      match /cars/{carId} {
+        function validCar(car) {
+          return validString(car.name, 40)
+            && car.intervalDays is int
+            && car.intervalDays >= 1 && car.intervalDays <= 60
+            && (car.lastStartedAt == null || car.lastStartedAt is timestamp)
+            && (car.lastStartedBy == null || car.lastStartedBy is string)
+            && (car.lastStartId == null || car.lastStartId is string);
+        }
+
+        allow read: if isMember(householdId);
+
+        allow create: if isMember(householdId)
+          && onlyKeys(['name', 'intervalDays', 'lastStartedAt', 'lastStartedBy', 'lastStartId', 'createdAt'])
+          && validCar(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if isMember(householdId)
+          && onlyKeys(['name', 'intervalDays', 'lastStartedAt', 'lastStartedBy', 'lastStartId', 'createdAt'])
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validCar(request.resource.data);
+
+        allow delete: if isMember(householdId);
+
+        // ----------------------------------------------------------- starts
+        match /starts/{startId} {
+          allow read: if isMember(householdId);
+
+          allow create: if isMember(householdId)
+            && onlyKeys(['startedAt', 'startedBy', 'uid', 'recordedAt'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.startedAt is timestamp
+            && request.resource.data.startedAt <= request.time + duration.value(5, 'm')
+            && request.resource.data.startedBy is string
+            && request.resource.data.startedBy.size() <= 30
+            && request.resource.data.recordedAt == request.time;
+
+          allow delete: if isMember(householdId);
+          allow update: if false;
+        }
+      }
+    }
+  }
+}
