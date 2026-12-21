@@ -32,4 +32,17 @@ final class FakeNotificationPermissions implements NotificationPermissions {
     dismissed++;
     ask = false;
   }
+
+  NotificationAccess current = (notifications: true, exactAlarms: false);
+  int exactRequests = 0;
+  int settingsOpened = 0;
+
+  @override
+  Future<NotificationAccess> access() async => current;
+
+  @override
+  Future<void> requestExactAlarms() async => exactRequests++;
+
+  @override
+  Future<void> openNotificationSettings() async => settingsOpened++;
 }

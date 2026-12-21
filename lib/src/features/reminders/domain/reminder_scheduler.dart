@@ -7,6 +7,9 @@ abstract interface class ReminderScheduler {
   Future<void> apply(List<PlannedReminder> plan);
 }
 
+/// What the device currently lets Brisk do.
+typedef NotificationAccess = ({bool notifications, bool exactAlarms});
+
 /// Whether to ask for, and how to request, the notification permission.
 abstract interface class NotificationPermissions {
   /// `true` when the user has not been asked yet and notifications are off.
@@ -17,4 +20,12 @@ abstract interface class NotificationPermissions {
 
   /// Remembers that the user declined our explanation, without prompting.
   Future<void> dismiss();
+
+  Future<NotificationAccess> access();
+
+  /// Opens the system page where the user can allow exact alarms.
+  Future<void> requestExactAlarms();
+
+  /// Opens the system notification settings of the app.
+  Future<void> openNotificationSettings();
 }

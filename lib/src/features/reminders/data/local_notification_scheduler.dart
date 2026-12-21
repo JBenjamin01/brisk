@@ -95,4 +95,26 @@ final class AndroidNotificationPermissions implements NotificationPermissions {
 
   @override
   Future<void> dismiss() => _prefs.setBool(_askedKey, true);
+
+  @override
+  Future<NotificationAccess> access() async {
+    await _platform.ready();
+    final android = _platform.android;
+    return (
+      notifications: await android?.areNotificationsEnabled() ?? false,
+      exactAlarms: await android?.canScheduleExactNotifications() ?? false,
+    );
+  }
+
+  @override
+  Future<void> requestExactAlarms() async {
+    await _platform.ready();
+    await _platform.android?.requestExactAlarmsPermission();
+  }
+
+  @override
+  Future<void> openNotificationSettings() async {
+    await _platform.ready();
+    await _platform.android?.openAppNotificationSettings();
+  }
 }
