@@ -1,0 +1,46 @@
+import 'package:brisk/src/app/theme.dart';
+import 'package:brisk/src/core/clock.dart';
+import 'package:brisk/src/core/providers.dart';
+import 'package:brisk/src/features/cars/data/car_repository_provider.dart';
+import 'package:brisk/src/features/cars/data/in_memory_car_repository.dart';
+import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/l10n/l10n.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Default "now" for widget tests: Wednesday 10 June 2026, 14:00.
+final testNow = DateTime(2026, 6, 10, 14);
+
+extension PumpApp on WidgetTester {
+  /// Pumps [widget] inside a localized, themed app with fake dependencies.
+  ///
+  /// Returns the repository so tests can assert on or mutate data.
+  Future<InMemoryCarRepository> pumpApp(
+    Widget widget, {
+    List<Car> cars = const [],
+    Clock? clock,
+    Locale locale = const Locale('es'),
+  }) async {
+    final repository = InMemoryCarRepository(seed: cars);
+    addTearDown(repository.dispose);
+
+    await pumpWidget(
+      ProviderScope(
+        overrides: [
+          carRepositoryProvider.overrideWithValue(repository),
+          clockProvider.overrideWithValue(clock ?? FixedClock(testNow)),
+        ],
+        child: MaterialApp(
+          theme: BriskTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: briskLocales,
+          home: widget,
+        ),
+      ),
+    );
+    await pump();
+    return repository;
+  }
+}

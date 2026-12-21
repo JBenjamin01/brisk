@@ -5,5 +5,18 @@
   "urgencyDueToday": "Toca hoy",
   "urgencyDaysLeft": "{count, plural, =1{Toca mañana} other{Toca en {count} días}}",
   "urgencyOverdue": "{count, plural, =1{1 día de atraso} other{{count} días de atraso}}",
-  "actionStartedNow": "Lo prendí"
+  "actionStartedNow": "Lo prendí",
+  "homeSummaryAllGood": "Todo al día: hoy no toca prender nada",
+  "homeSummaryPending": "{count, plural, =1{Hay que prender 1 auto} other{Hay que prender {count} autos}}",
+  "homeEmptyTitle": "Todavía no hay autos",
+  "homeEmptyBody": "Agrega los autos que hay que mantener encendidos y Brisk avisará a todos cuando toque.",
+  "momentToday": "Hoy, {time}",
+  "momentYesterday": "Ayer, {time}",
+  "carNoStartsYet": "Todavía no se registra ningún encendido",
+  "carLastStart": "Última vez: {when} · {name}",
+  "carEveryDays": "{count, plural, =1{Todos los días} other{Cada {count} días}}",
+  "badgeToday": "hoy",
+  "badgeLate": "tarde",
+  "badgeDays": "{count, plural, =1{día} other{días}}",
+  "errorLoadingCars": "No se pudieron cargar los autos. Revisa tu conexión e inténtalo de nuevo."
 }
