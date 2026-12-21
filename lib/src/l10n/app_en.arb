@@ -1,23 +1,100 @@
 {
   "@@locale": "en",
   "appTitle": "Brisk",
-  "@appTitle": { "description": "Application name." },
-
+  "@appTitle": {
+    "description": "Application name."
+  },
   "urgencyNeverStarted": "Never started",
-  "@urgencyNeverStarted": { "description": "Status of a car that has no recorded start." },
+  "@urgencyNeverStarted": {
+    "description": "Status of a car that has no recorded start."
+  },
   "urgencyDueToday": "Due today",
-  "@urgencyDueToday": { "description": "Status of a car that must be started today." },
+  "@urgencyDueToday": {
+    "description": "Status of a car that must be started today."
+  },
   "urgencyDaysLeft": "{count, plural, =1{Due tomorrow} other{Due in {count} days}}",
   "@urgencyDaysLeft": {
     "description": "Status of a car whose next start is in the future.",
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "urgencyOverdue": "{count, plural, =1{1 day overdue} other{{count} days overdue}}",
   "@urgencyOverdue": {
     "description": "Status of a car past its due day.",
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-
   "actionStartedNow": "I started it",
-  "@actionStartedNow": { "description": "Primary button that records a start right now." }
+  "@actionStartedNow": {
+    "description": "Primary button that records a start right now."
+  },
+  "homeSummaryAllGood": "All good — nothing to start today",
+  "@homeSummaryAllGood": {
+    "description": "Home header when no car needs action."
+  },
+  "homeSummaryPending": "{count, plural, =1{1 car needs starting} other{{count} cars need starting}}",
+  "@homeSummaryPending": {
+    "description": "Home header with the number of cars that need action.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEmptyTitle": "No cars yet",
+  "homeEmptyBody": "Add the cars you need to keep running and Brisk will tell everyone when it's their turn.",
+  "momentToday": "Today, {time}",
+  "@momentToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "momentYesterday": "Yesterday, {time}",
+  "@momentYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "carNoStartsYet": "No starts recorded yet",
+  "carLastStart": "Last: {when} · {name}",
+  "@carLastStart": {
+    "description": "When and by whom a car was last started.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "carEveryDays": "{count, plural, =1{Every day} other{Every {count} days}}",
+  "@carEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeToday": "today",
+  "badgeLate": "late",
+  "badgeDays": "{count, plural, =1{day} other{days}}",
+  "@badgeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLoadingCars": "Couldn't load the cars. Check your connection and try again."
 }
