@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Added
+
+- Home screen with cars sorted by urgency and a summary of what needs to be started.
+- "I started it" action with undo.
+- Add, edit and delete cars; interval stepper and validation.
+- Car detail with history, back-dated starts and deletion of individual starts.
+- `CarRepository` contract with an in-memory implementation (data is not persisted yet).
+
+### Fixed
+
+- Brand color is rendered faithfully instead of a muted brown.
+- The undo snackbar dismisses itself after six seconds.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
@@ -17,5 +32,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Material 3 light/dark theme with urgency colors.
 - Spanish and English localization; Spanish is the fallback.
 
-[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/JBenjamin01/brisk/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JBenjamin01/brisk/releases/tag/v0.1.0
