@@ -11,6 +11,7 @@ import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
+import 'package:brisk/src/features/reminders/data/snooze_stores.dart';
 import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
 import 'package:brisk/src/features/settings/data/app_preferences_stores.dart';
 import 'package:brisk/src/features/settings/domain/app_preferences.dart';
@@ -62,6 +63,7 @@ void main() {
           notificationPermissionsProvider.overrideWithValue(
             FakeNotificationPermissions(),
           ),
+          snoozeStoreProvider.overrideWithValue(InMemorySnoozeStore()),
         ],
         child: BriskApp(locale: locale),
       ),

@@ -47,6 +47,24 @@ the home screen already shows the car as pending.
 Notification ids are a stable 31-bit FNV-1a hash of `carId` and the calendar day, so re-applying the
 same plan replaces notifications instead of duplicating them.
 
+## Notification buttons
+
+Every reminder carries the car id as payload and two buttons:
+
+| Button | Effect |
+|---|---|
+| **I started it** | Records a start of the car now, under this device's member name, as if tapped in the app. |
+| **Remind me in 1 hour** | Stores a snooze for the car and shows the reminder again an hour later. |
+
+Buttons run without opening the app, in a background isolate started by the notifications plugin
+(`onNotificationAction`). It initializes Firebase, does the action, then re-applies the plan like the
+periodic task does. A start made offline stays in Firestore's local cache and is sent later.
+
+Snoozes are stored per device in shared preferences (`reminders.snoozes`, car id → time) and are an
+input of the planner: a snoozed car gets one extra reminder at the snooze time, with its own stable id,
+**only while it still needs starting by then**. Starting the car, here or on another phone, drops the
+snooze the next time the plan is applied.
+
 ## Permissions (Android 13+)
 
 - `POST_NOTIFICATIONS` requested after onboarding, with an explanation screen first.

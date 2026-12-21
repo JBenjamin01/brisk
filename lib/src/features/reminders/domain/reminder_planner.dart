@@ -13,6 +13,10 @@ import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 /// the app is not opened for a while. Only moments after `now` are planned:
 /// a reminder whose time already passed today is not repeated, since the
 /// home screen already shows the car as pending.
+///
+/// A snoozed car ("remind me in 1 hour") gets one extra reminder at the
+/// snooze time, as long as it still needs starting by then: starting it, here
+/// or on another phone, drops the snooze.
 final class ReminderPlanner {
   const new({this.daysAhead = 3});
 
@@ -23,6 +27,7 @@ final class ReminderPlanner {
     Iterable<Car> cars, {
     required DateTime now,
     required ReminderSettings settings,
+    Map<String, DateTime> snoozes = const {},
   }) {
     if (!settings.enabled) return const [];
     final today = now.startOfDay;
@@ -48,16 +53,38 @@ final class ReminderPlanner {
           ),
         );
       }
+
+      final snoozedUntil = snoozes[car.id];
+      if (snoozedUntil == null || !snoozedUntil.isAfter(now)) continue;
+      final snoozeDay = snoozedUntil.startOfDay;
+      if (due != null && due.isAfter(snoozeDay)) continue;
+      final daysOverdue = due == null ? 0 : due.calendarDaysUntil(snoozeDay);
+      reminders.add(
+        PlannedReminder(
+          id: snoozeId(car.id),
+          carId: car.id,
+          carName: car.name,
+          fireAt: snoozedUntil,
+          kind: daysOverdue > 0 ? ReminderKind.overdue : ReminderKind.due,
+          daysOverdue: daysOverdue,
+        ),
+      );
     }
     return reminders..sort((a, b) => a.fireAt.compareTo(b.fireAt));
   }
 
   /// Notification id for [carId] on [day]: a 31-bit FNV-1a hash, stable
   /// across app runs (unlike `String.hashCode`).
-  static int reminderId(String carId, DateTime day) {
-    final key =
-        '$carId|${day.year}-${day.month.toString().padLeft(2, '0')}-'
-        '${day.day.toString().padLeft(2, '0')}';
+  static int reminderId(String carId, DateTime day) => _hash(
+    '$carId|${day.year}-${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}',
+  );
+
+  /// Notification id of the snoozed reminder of [carId]; snoozing again
+  /// replaces it.
+  static int snoozeId(String carId) => _hash('$carId|snooze');
+
+  static int _hash(String key) {
     var hash = 0x811c9dc5;
     for (final unit in key.codeUnits) {
       hash ^= unit;

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:brisk/src/features/reminders/data/notification_actions.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
 import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
@@ -47,6 +48,16 @@ final class LocalNotificationScheduler implements ReminderScheduler {
         icon: 'ic_stat_brisk',
         // Brand orange (BriskTheme.seed) tints the small icon and header.
         color: const Color(0xFFE4572E),
+        actions: [
+          AndroidNotificationAction(
+            NotificationActions.started,
+            l10n.actionStartedNow,
+          ),
+          AndroidNotificationAction(
+            NotificationActions.snooze,
+            l10n.reminderActionSnooze,
+          ),
+        ],
       ),
     );
 
