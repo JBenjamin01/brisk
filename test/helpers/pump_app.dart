@@ -10,6 +10,7 @@ import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/features/reminders/data/snooze_stores.dart';
+import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -17,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_reminders.dart';
+import 'fake_start_sound.dart';
 
 /// Default "now" for widget tests: Wednesday 10 June 2026, 14:00.
 final testNow = DateTime(2026, 6, 10, 14);
@@ -55,6 +57,10 @@ extension PumpApp on WidgetTester {
             permissions ?? FakeNotificationPermissions(),
           ),
           snoozeStoreProvider.overrideWithValue(InMemorySnoozeStore()),
+          startSoundPlayerProvider.overrideWithValue(FakeStartSoundPlayer()),
+          startSoundImporterProvider.overrideWithValue(
+            FakeStartSoundImporter(),
+          ),
           ...overrides,
         ],
         child: MaterialApp(
