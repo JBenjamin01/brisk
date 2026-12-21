@@ -4,9 +4,34 @@
     "indexes": "firestore.indexes.json"
   },
   "emulators": {
-    "firestore": { "port": 8080 },
-    "auth": { "port": 9099 },
-    "ui": { "enabled": false },
+    "firestore": {
+      "port": 8080
+    },
+    "auth": {
+      "port": 9099
+    },
+    "ui": {
+      "enabled": false
+    },
     "singleProjectMode": true
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "brisk-7a0e7",
+          "appId": "1:988488347071:android:d3ccafa7cb4719d488c50a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "brisk-7a0e7",
+          "configurations": {
+            "android": "1:988488347071:android:d3ccafa7cb4719d488c50a"
+          }
+        }
+      }
+    }
   }
 }

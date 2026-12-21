@@ -13,10 +13,6 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/households/$(householdId)/members/$(request.auth.uid));
     }
 
-    function household(householdId) {
-      return get(/databases/$(database)/documents/households/$(householdId)).data;
-    }
-
     function onlyKeys(allowed) {
       return request.resource.data.keys().hasOnly(allowed);
     }
