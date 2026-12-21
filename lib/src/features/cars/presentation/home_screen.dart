@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:brisk/src/core/providers.dart';
+import 'package:brisk/src/features/cars/domain/car.dart';
 import 'package:brisk/src/features/cars/domain/car_schedule.dart';
+import 'package:brisk/src/features/cars/presentation/car_actions.dart';
 import 'package:brisk/src/features/cars/presentation/cars_providers.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/car_card.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/summary_header.dart';
 import 'package:brisk/src/l10n/l10n.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,11 +52,40 @@ class _CarList extends ConsumerWidget {
               key: ValueKey(schedules[i].car.id),
               schedule: schedules[i],
               now: now,
+              onStarted: () => _recordStart(context, ref, schedules[i].car),
             ),
           ),
         ),
       ],
     );
+  }
+
+  Future<void> _recordStart(
+    BuildContext context,
+    WidgetRef ref,
+    Car car,
+  ) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final actions = ref.read(carActionsProvider);
+    unawaited(HapticFeedback.mediumImpact());
+
+    try {
+      final record = await actions.startNow(car.id);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.startRecorded(car.name)),
+            action: SnackBarAction(
+              label: l10n.actionUndo,
+              onPressed: () => unawaited(actions.undoStart(record)),
+            ),
+          ),
+        );
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorSaving)));
+    }
   }
 }
 

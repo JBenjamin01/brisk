@@ -17,6 +17,8 @@ void main() {
     testWidgets('summarizes pending cars and sorts them by urgency', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(1200, 6000);
+      addTearDown(tester.view.reset);
       await tester.pumpApp(
         const HomeScreen(),
         cars: [
