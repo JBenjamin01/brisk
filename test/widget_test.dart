@@ -1,17 +1,167 @@
 import 'package:brisk/src/app/app.dart';
+import 'package:brisk/src/core/firebase/firebase_providers.dart';
+import 'package:brisk/src/features/cars/data/car_repository_provider.dart';
+import 'package:brisk/src/features/cars/data/in_memory_car_repository.dart';
+import 'package:brisk/src/features/household/data/household_providers.dart';
+import 'package:brisk/src/features/household/data/in_memory_household_repository.dart';
+import 'package:brisk/src/features/household/data/session_stores.dart';
+import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('app boots in Spanish and renders the home route', (
-    tester,
-  ) async {
+  late InMemoryCarRepository cars;
+  late InMemoryHouseholdBackend backend;
+  late InMemorySessionStore store;
+
+  setUp(() {
+    cars = InMemoryCarRepository();
+    backend = InMemoryHouseholdBackend();
+    store = InMemorySessionStore();
+  });
+
+  tearDown(() => cars.dispose());
+
+  Future<void> boot(
+    WidgetTester tester, {
+    Future<String> Function()? signIn,
+  }) async {
     await tester.pumpWidget(
-      const ProviderScope(child: BriskApp(locale: Locale('es'))),
+      ProviderScope(
+        overrides: [
+          currentUidProvider.overrideWith(
+            (ref) => (signIn ?? () async => 'uid-me')(),
+          ),
+          sessionStoreProvider.overrideWithValue(store),
+          householdRepositoryProvider.overrideWith(
+            (ref) =>
+                InMemoryHouseholdRepository(uid: 'uid-me', backend: backend),
+          ),
+          carRepositoryProvider.overrideWithValue(cars),
+        ],
+        child: const BriskApp(locale: Locale('es')),
+      ),
     );
     await tester.pumpAndSettle();
+  }
 
-    expect(find.text('Brisk'), findsOneWidget);
+  testWidgets('a new device lands on onboarding', (tester) async {
+    await boot(tester);
+
+    expect(find.text('Bienvenido a Brisk'), findsOneWidget);
+    expect(find.text('Todavía no hay autos'), findsNothing);
+  });
+
+  testWidgets('a device already in a household opens home', (tester) async {
+    store = InMemorySessionStore(
+      const Session(householdId: 'house-1', displayName: 'Ana'),
+    );
+    await boot(tester);
+
+    expect(find.text('Todavía no hay autos'), findsOneWidget);
+  });
+
+  testWidgets('creating a household stores the session and opens home', (
+    tester,
+  ) async {
+    await boot(tester);
+
+    await tester.enterText(
+      find.byKey(const Key('onboarding.memberName')),
+      '  Ana   María ',
+    );
+    await tester.enterText(
+      find.byKey(const Key('onboarding.householdName')),
+      'Casa',
+    );
+    await tester.tap(find.text('Crear casa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Todavía no hay autos'), findsOneWidget);
+    final session = await store.load();
+    expect(session.isInHousehold, isTrue);
+    expect(session.displayName, 'Ana María');
+  });
+
+  testWidgets('onboarding validates the fields', (tester) async {
+    await boot(tester);
+
+    await tester.tap(find.text('Crear casa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Escribe tu nombre'), findsOneWidget);
+    expect(find.text('Escribe un nombre para la casa'), findsOneWidget);
+
+    await tester.tap(find.text('Unirme'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('onboarding.code')), 'abc');
+    await tester.tap(find.text('Unirme a la casa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('El código tiene 8 letras y números'), findsOneWidget);
+  });
+
+  testWidgets('joining with an unknown code shows an error', (tester) async {
+    await boot(tester);
+
+    await tester.tap(find.text('Unirme'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('onboarding.memberName')),
+      'Luis',
+    );
+    await tester.enterText(
+      find.byKey(const Key('onboarding.code')),
+      'ABCD-2345',
+    );
+    await tester.tap(find.text('Unirme a la casa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ese código no existe o ya cambió'), findsOneWidget);
+    expect((await store.load()).isInHousehold, isFalse);
+  });
+
+  testWidgets('joining with a valid code opens home', (tester) async {
+    final household = await InMemoryHouseholdRepository(
+      uid: 'uid-other',
+      backend: backend,
+    ).create(name: 'Casa', memberName: 'Ana');
+    await boot(tester);
+
+    await tester.tap(find.text('Unirme'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('onboarding.memberName')),
+      'Luis',
+    );
+    await tester.enterText(
+      find.byKey(const Key('onboarding.code')),
+      household.joinCode.toLowerCase(),
+    );
+    await tester.tap(find.text('Unirme a la casa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Todavía no hay autos'), findsOneWidget);
+    expect((await store.load()).householdId, household.id);
+  });
+
+  testWidgets('a failed sign-in can be retried', (tester) async {
+    var attempts = 0;
+    await boot(
+      tester,
+      signIn: () async {
+        attempts++;
+        if (attempts == 1) throw Exception('offline');
+        return 'uid-me';
+      },
+    );
+
+    expect(find.text('Reintentar'), findsOneWidget);
+
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bienvenido a Brisk'), findsOneWidget);
   });
 }

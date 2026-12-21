@@ -1,13 +1,21 @@
-import 'package:brisk/src/core/providers.dart';
-import 'package:brisk/src/features/cars/data/in_memory_car_repository.dart';
+import 'package:brisk/src/core/firebase/firebase_providers.dart';
+import 'package:brisk/src/features/cars/data/firestore_car_repository.dart';
 import 'package:brisk/src/features/cars/domain/car_repository.dart';
+import 'package:brisk/src/features/household/application/session_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The cars repository of the current household.
 ///
-/// Uses the in-memory implementation until the Firestore one is wired in.
+/// Only available while the device belongs to a household; the router keeps
+/// screens that use it out of reach otherwise.
 final carRepositoryProvider = Provider<CarRepository>((ref) {
-  final repository = InMemoryCarRepository(ids: ref.watch(idGeneratorProvider));
-  ref.onDispose(repository.dispose);
-  return repository;
+  final householdId = ref.watch(currentHouseholdIdProvider);
+  if (householdId == null) {
+    throw StateError('Cars are only available inside a household');
+  }
+  return FirestoreCarRepository(
+    ref.watch(firestoreProvider),
+    householdId: householdId,
+    uid: ref.watch(currentUidProvider).requireValue,
+  );
 });
