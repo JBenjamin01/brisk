@@ -1,6 +1,9 @@
 import 'package:meta/meta.dart';
 
 enum ReminderKind {
+  /// The car is due the next day (optional heads-up).
+  upcoming,
+
   /// The car is due that day (or was never started).
   due,
 

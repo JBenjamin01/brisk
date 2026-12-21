@@ -14,6 +14,9 @@ import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 /// a reminder whose time already passed today is not repeated, since the
 /// home screen already shows the car as pending.
 ///
+/// With [ReminderSettings.dayBefore], a car due on a later day also gets a
+/// heads-up the day before.
+///
 /// A snoozed car ("remind me in 1 hour") gets one extra reminder at the
 /// snooze time, as long as it still needs starting by then: starting it, here
 /// or on another phone, drops the snooze.
@@ -36,6 +39,22 @@ final class ReminderPlanner {
     for (final car in cars) {
       final due = CarSchedule(car, now).dueDate;
       final first = due == null || due.isBefore(today) ? today : due;
+
+      if (settings.dayBefore && due != null && due.isAfter(today)) {
+        final dayBefore = due.addCalendarDays(-1);
+        final fireAt = settings.on(dayBefore);
+        if (fireAt.isAfter(now)) {
+          reminders.add(
+            PlannedReminder(
+              id: reminderId(car.id, dayBefore),
+              carId: car.id,
+              carName: car.name,
+              fireAt: fireAt,
+              kind: ReminderKind.upcoming,
+            ),
+          );
+        }
+      }
       for (var offset = 0; offset <= daysAhead; offset++) {
         final day = first.addCalendarDays(offset);
         final fireAt = settings.on(day);
