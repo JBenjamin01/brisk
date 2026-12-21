@@ -54,13 +54,24 @@ same plan replaces notifications instead of duplicating them.
   deliver them up to about an hour late (observed `window=+1h` on Android 15); with it they fire on time.
 - `RECEIVE_BOOT_COMPLETED` to restore alarms after reboot.
 
+## Settings (per device)
+
+The **Reminders** screen, reached from the bell icon on the home screen:
+
+- switch reminders on or off
+- pick the reminder time
+- allow on-time reminders: opens the system page for exact alarms
+- open the notification settings when Brisk notifications are blocked
+
+Settings are stored in shared preferences (`reminders.enabled`, `reminders.hour`, `reminders.minute`)
+and read by both the app and the background task. Changing them re-applies the plan immediately.
+
 ## Known limitations
 
 - `compileSdk` is 37 because `flutter_local_notifications` 23 requires it; `minSdk` stays 26.
 - Force-stopping the app (Settings → Force stop) removes its alarms and background job until it is
   opened again. Swiping it away from recents does not.
 - Aggressive battery managers (some OEMs) may delay the periodic task. The already-scheduled alarm still
-  fires; the worst case is a reminder for a car someone started in the last ~2 hours. The settings
-  screen links to the battery-optimization page.
+  fires; the worst case is a reminder for a car someone started in the last ~2 hours.
 - No push from other devices; real-time cancellation would need Cloud Functions + FCM, which requires
   the paid Blaze plan. Tracked as a possible future improvement.
