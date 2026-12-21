@@ -8,7 +8,7 @@
 | Someone guesses a join code. | 8 characters from a 31-symbol alphabet ≈ 8.5 × 10¹¹ combinations; `joinCodes` can be read only by exact id, never listed. Codes can be rotated. |
 | A member writes malformed data. | Rules validate field types, lengths and ranges on every write. |
 | A member impersonates another member's start. | `starts.uid` must equal `request.auth.uid`. |
-| Leaked Firebase config. | The config is not a secret; protection comes from the rules. It is still kept out of the public repo to avoid quota abuse. |
+| Abuse of the public Firebase config. | The config is not a secret and is committed ([ADR-0006](../adr/0006-commit-firebase-client-config.md)); the API key is restricted to the app's package and signing certificate, and data access is governed by the rules. |
 | Lost signing key. | Keystore stored outside the repo, backed up privately; CI receives it as an encrypted secret. |
 
 ## Firestore rules (outline)
