@@ -7,11 +7,14 @@ import 'package:brisk/src/features/cars/domain/car.dart';
 import 'package:brisk/src/features/household/data/household_providers.dart';
 import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
+import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'fake_reminders.dart';
 
 /// Default "now" for widget tests: Wednesday 10 June 2026, 14:00.
 final testNow = DateTime(2026, 6, 10, 14);
@@ -29,6 +32,7 @@ extension PumpApp on WidgetTester {
     Clock? clock,
     Locale locale = const Locale('es'),
     List<Override> overrides = const [],
+    FakeNotificationPermissions? permissions,
   }) async {
     final repository = InMemoryCarRepository(seed: cars);
     addTearDown(repository.dispose);
@@ -40,6 +44,10 @@ extension PumpApp on WidgetTester {
           clockProvider.overrideWithValue(clock ?? FixedClock(testNow)),
           sessionStoreProvider.overrideWithValue(
             InMemorySessionStore(testSession),
+          ),
+          reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
+          notificationPermissionsProvider.overrideWithValue(
+            permissions ?? FakeNotificationPermissions(),
           ),
           ...overrides,
         ],

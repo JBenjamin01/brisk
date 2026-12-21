@@ -1,0 +1,98 @@
+import 'package:brisk/src/core/clock.dart';
+import 'package:brisk/src/core/firebase/firebase_providers.dart';
+import 'package:brisk/src/core/providers.dart';
+import 'package:brisk/src/features/cars/data/car_repository_provider.dart';
+import 'package:brisk/src/features/cars/data/in_memory_car_repository.dart';
+import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/household/application/session_controller.dart';
+import 'package:brisk/src/features/household/data/household_providers.dart';
+import 'package:brisk/src/features/household/data/session_stores.dart';
+import 'package:brisk/src/features/household/domain/session.dart';
+import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
+import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
+import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../helpers/fake_reminders.dart';
+
+void main() {
+  // 07:00, before the default 08:00 reminder time.
+  final now = DateTime(2026, 6, 10, 7);
+  final dueToday = Car(
+    id: 'c1',
+    name: 'Camioneta',
+    intervalDays: 3,
+    lastStartedAt: DateTime(2026, 6, 7, 12),
+  );
+
+  group('ReminderSync', () {
+    late FakeReminderScheduler scheduler;
+    late ReminderSync sync;
+
+    setUp(() {
+      scheduler = FakeReminderScheduler();
+      sync = ReminderSync(scheduler: scheduler, clock: FixedClock(now));
+    });
+
+    test('applies the plan for the cars at the current time', () async {
+      await sync.sync([dueToday], ReminderSettings.defaults);
+
+      expect(scheduler.last!.first.fireAt, DateTime(2026, 6, 10, 8));
+      expect(scheduler.last, hasLength(4));
+    });
+
+    test('clear applies an empty plan', () async {
+      await sync.clear();
+
+      expect(scheduler.last, isEmpty);
+    });
+  });
+
+  group('reminderAutoSyncProvider', () {
+    late FakeReminderScheduler scheduler;
+    late InMemoryCarRepository cars;
+    late ProviderContainer container;
+
+    setUp(() async {
+      scheduler = FakeReminderScheduler();
+      cars = InMemoryCarRepository(seed: [dueToday]);
+      container = ProviderContainer(
+        overrides: [
+          clockProvider.overrideWithValue(FixedClock(now)),
+          currentUidProvider.overrideWith((ref) async => 'uid-me'),
+          sessionStoreProvider.overrideWithValue(
+            InMemorySessionStore(
+              const Session(householdId: 'house-1', displayName: 'Ana'),
+            ),
+          ),
+          carRepositoryProvider.overrideWithValue(cars),
+          reminderSchedulerProvider.overrideWithValue(scheduler),
+        ],
+      );
+      addTearDown(container.dispose);
+      addTearDown(cars.dispose);
+      await container.read(sessionProvider.future);
+      container.listen(reminderAutoSyncProvider, (_, _) {});
+      await pumpEventQueue();
+    });
+
+    test('schedules reminders for the current cars', () {
+      expect(scheduler.last!.map((r) => r.carId).toSet(), {'c1'});
+    });
+
+    test('reschedules when a car is started', () async {
+      await cars.recordStart('c1', at: now, by: 'Ana');
+      await pumpEventQueue();
+
+      expect(scheduler.last!.first.fireAt, DateTime(2026, 6, 13, 8));
+    });
+
+    test('cancels everything after leaving the household', () async {
+      await container.read(sessionProvider.notifier).clear();
+      await pumpEventQueue();
+
+      expect(scheduler.last, isEmpty);
+    });
+  });
+}
