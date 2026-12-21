@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:brisk/src/features/reminders/data/notification_actions.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -32,6 +35,10 @@ final class NotificationsPlatform {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@drawable/ic_stat_brisk'),
       ),
+      // Buttons run in the background; the app may be open or closed.
+      onDidReceiveNotificationResponse: (response) =>
+          unawaited(onNotificationAction(response)),
+      onDidReceiveBackgroundNotificationResponse: onNotificationAction,
     );
   }
 }

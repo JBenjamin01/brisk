@@ -291,5 +291,9 @@
   "settingsThemeDark": "Dark",
   "@settingsThemeDark": {
     "description": "Dark theme option."
+  },
+  "reminderActionSnooze": "Remind me in 1 hour",
+  "@reminderActionSnooze": {
+    "description": "Notification button that shows the reminder again an hour later."
   }
 }

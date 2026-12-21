@@ -108,5 +108,6 @@
   "settingsTheme": "Tema",
   "settingsThemeSystem": "Igual que el celular",
   "settingsThemeLight": "Claro",
-  "settingsThemeDark": "Oscuro"
+  "settingsThemeDark": "Oscuro",
+  "reminderActionSnooze": "Recordar en 1 hora"
 }
