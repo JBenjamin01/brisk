@@ -7,6 +7,7 @@ import 'package:brisk/src/features/cars/presentation/cars_providers.dart';
 import 'package:brisk/src/features/cars/presentation/record_start_flow.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/car_card.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/summary_header.dart';
+import 'package:brisk/src/features/reminders/presentation/reminder_permission_prompt.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,28 +21,30 @@ class HomeScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final schedules = ref.watch(schedulesProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.householdTitle,
-            icon: const Icon(Icons.group_outlined),
-            onPressed: () => context.push(Routes.household),
-          ),
-        ],
+    return ReminderPermissionPrompt(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.appTitle),
+          actions: [
+            IconButton(
+              tooltip: l10n.householdTitle,
+              icon: const Icon(Icons.group_outlined),
+              onPressed: () => context.push(Routes.household),
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _addCar(context, ref),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.actionAddCar),
+        ),
+        body: switch (schedules) {
+          AsyncData(:final value) when value.isEmpty => const _EmptyState(),
+          AsyncData(:final value) => _CarList(schedules: value),
+          AsyncError() => const _ErrorState(),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addCar(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.actionAddCar),
-      ),
-      body: switch (schedules) {
-        AsyncData(:final value) when value.isEmpty => const _EmptyState(),
-        AsyncData(:final value) => _CarList(schedules: value),
-        AsyncError() => const _ErrorState(),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
     );
   }
 
