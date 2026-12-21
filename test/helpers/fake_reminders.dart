@@ -21,8 +21,13 @@ final class FakeReminderScheduler implements ReminderScheduler {
     this.settings.add(settings);
   }
 
+  bool? lastPreviewAlarm;
+
   @override
-  Future<void> preview(ReminderSettings settings) async => previews++;
+  Future<void> preview(ReminderSettings settings, {bool alarm = false}) async {
+    previews++;
+    lastPreviewAlarm = alarm;
+  }
 }
 
 final class FakeNotificationPermissions implements NotificationPermissions {
@@ -68,10 +73,12 @@ final class FakeSoundImporter implements SoundImporter {
   CustomSound? result;
   Exception? error;
   int imports = 0;
+  SoundKind? lastKind;
 
   @override
-  Future<CustomSound?> importNotificationSound() async {
+  Future<CustomSound?> importSound(SoundKind kind) async {
     imports++;
+    lastKind = kind;
     if (error case final error?) throw error;
     return result;
   }

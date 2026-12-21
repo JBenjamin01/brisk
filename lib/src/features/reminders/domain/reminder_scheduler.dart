@@ -6,11 +6,12 @@ abstract interface class ReminderScheduler {
   /// Schedules every reminder in [plan] and cancels any other pending one.
   /// Applying the same plan twice has no further effect.
   ///
-  /// [settings] decide how the notifications feel (vibration).
+  /// [settings] decide how the notifications feel (sound, vibration, alarm).
   Future<void> apply(List<PlannedReminder> plan, ReminderSettings settings);
 
-  /// Shows a sample reminder right away, as [settings] would make it feel.
-  Future<void> preview(ReminderSettings settings);
+  /// Shows a sample reminder right away, as [settings] would make it feel;
+  /// [alarm] rings it like a due reminder in alarm mode.
+  Future<void> preview(ReminderSettings settings, {bool alarm = false});
 }
 
 /// What the device currently lets Brisk do.

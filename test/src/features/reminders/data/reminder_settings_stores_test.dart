@@ -27,6 +27,9 @@ void main() {
       vibration: ReminderVibration.insistent,
       sound: ReminderSound.custom,
       customSound: CustomSound(uri: 'content://media/1', name: 'Bocina'),
+      alarmMode: true,
+      alarmSound: AlarmSound.custom,
+      customAlarm: CustomSound(uri: 'content://media/2', name: 'Sirena'),
     );
     await SharedPreferencesReminderSettingsStore().save(settings);
 

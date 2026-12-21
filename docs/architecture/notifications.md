@@ -83,12 +83,14 @@ The **Reminders** screen, reached from the bell icon on the home screen:
 - also remind the day before a car is due
 - pick the sound (car key by default, other bundled sounds, the phone's, or a file; see [Sounds](../sounds.md))
 - pick the vibration (phone default, short, long, insistent, none) and try a sample reminder
+- turn on alarm mode and pick its sound (alarm clock, digital, the phone's alarm, or a file)
 - allow on-time reminders: opens the system page for exact alarms
 - open the notification settings when Brisk notifications are blocked
 
 Settings are stored in shared preferences (`reminders.enabled`, `reminders.hour`, `reminders.minute`,
 `reminders.dayBefore`, `reminders.vibration`,
-`reminders.sound`, `reminders.customSoundUri`, `reminders.customSoundName`)
+`reminders.sound`, `reminders.customSoundUri`, `reminders.customSoundName`, `reminders.alarmMode`,
+`reminders.alarmSound`, `reminders.customAlarmUri`, `reminders.customAlarmName`)
 and read by both the app and the background task. Changing them re-applies the plan immediately.
 
 ### Notification channels
@@ -99,6 +101,15 @@ vibration (the original channel, so system-level tweaks people made to it surviv
 `reminders.<hash>` otherwise, where the hash is a stable FNV-1a of the sound and vibration.
 Applying the plan schedules every reminder on the channel of the current settings and deletes Brisk's
 other reminder channels, so the system settings only list the one in use.
+
+### Alarm mode
+
+With alarm mode on, reminders for cars that are due or overdue ring like an alarm clock: they use a
+separate `reminders.alarm.<hash>` channel with maximum importance, the alarm audio usage (so they play
+at alarm volume and are heard with the ringer on silent) and the `FLAG_INSISTENT` flag, which repeats
+the sound until the notification is opened, dismissed or the shade is pulled down. The day-before
+heads-up stays a regular notification. Do Not Disturb is not bypassed: that needs a separate
+permission and would surprise people who set it on purpose.
 
 ## Known limitations
 

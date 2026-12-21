@@ -36,8 +36,17 @@ final class LocalNotificationScheduler implements ReminderScheduler {
   final NotificationsPlatform _platform;
   final AppLocalizations Function() _strings;
 
-  /// Notification channel for [settings].
-  static String channelFor(ReminderSettings settings) {
+  /// Notification channel for [settings]; [alarm] for due and overdue
+  /// reminders in alarm mode.
+  static String channelFor(ReminderSettings settings, {bool alarm = false}) {
+    if (alarm) {
+      final sound = settings.effectiveAlarmSound;
+      final soundKey = sound == AlarmSound.custom
+          ? 'custom:${settings.customAlarm!.uri}'
+          : sound.name;
+      return '$channelId.alarm.'
+          '${_hash('$soundKey|${settings.vibration.name}')}';
+    }
     final sound = settings.effectiveSound;
     if (sound == ReminderSound.phone &&
         settings.vibration == ReminderVibration.system) {
@@ -57,6 +66,36 @@ final class LocalNotificationScheduler implements ReminderScheduler {
     ReminderSound.signal: 'brisk_signal',
     ReminderSound.bell: 'brisk_bell',
   };
+
+  /// Channels [settings] use: the regular one, plus the alarm one in alarm
+  /// mode (day-before heads-ups stay regular).
+  static Set<String> channelsFor(ReminderSettings settings) => {
+    channelFor(settings),
+    if (settings.alarmMode) channelFor(settings, alarm: true),
+  };
+
+  /// Raw resource of each bundled alarm sound.
+  static const Map<AlarmSound, String> bundledAlarms = {
+    AlarmSound.beeps: 'brisk_alarm_beeps',
+    AlarmSound.digital: 'brisk_alarm_digital',
+  };
+
+  /// The phone's alarm sound, as set in its clock settings.
+  static const phoneAlarmUri = 'content://settings/system/alarm_alert';
+
+  /// Makes the sound repeat until the notification is handled.
+  static const _flagInsistent = 4;
+
+  static AndroidNotificationSound _alarmSound(ReminderSettings settings) {
+    final sound = settings.effectiveAlarmSound;
+    return switch (sound) {
+      AlarmSound.phone => const UriAndroidNotificationSound(phoneAlarmUri),
+      AlarmSound.custom => UriAndroidNotificationSound(
+        settings.customAlarm!.uri,
+      ),
+      _ => RawResourceAndroidNotificationSound(bundledAlarms[sound]),
+    };
+  }
 
   static AndroidNotificationSound? _sound(ReminderSettings settings) {
     final sound = settings.effectiveSound;
@@ -113,7 +152,12 @@ final class LocalNotificationScheduler implements ReminderScheduler {
 
     final exact =
         await _platform.android?.canScheduleExactNotifications() ?? false;
-    final pending = _details(l10n, settings, snooze: true);
+    final pending = _details(
+      l10n,
+      settings,
+      snooze: true,
+      alarm: settings.alarmMode,
+    );
     // A heads-up for tomorrow has nothing to snooze: the car is not due yet.
     final upcoming = _details(l10n, settings);
 
@@ -146,20 +190,30 @@ final class LocalNotificationScheduler implements ReminderScheduler {
         payload: reminder.carId,
       );
     }
-    await _deleteOtherChannels(keep: channelFor(settings));
+    await _deleteOtherChannels(keep: channelsFor(settings));
   }
 
   @override
-  Future<void> preview(ReminderSettings settings) async {
+  Future<void> preview(ReminderSettings settings, {bool alarm = false}) async {
     await _platform.ready();
     final l10n = _strings();
     await _platform.plugin.show(
       id: previewId,
       title: l10n.reminderPreviewTitle,
       body: l10n.reminderPreviewBody,
-      notificationDetails: _details(l10n, settings, buttons: false),
+      notificationDetails: _details(
+        l10n,
+        settings,
+        buttons: false,
+        alarm: alarm,
+      ),
     );
-    await _deleteOtherChannels(keep: channelFor(settings));
+    await _deleteOtherChannels(
+      keep: {
+        ...channelsFor(settings),
+        channelFor(settings, alarm: alarm),
+      },
+    );
   }
 
   NotificationDetails _details(
@@ -167,18 +221,28 @@ final class LocalNotificationScheduler implements ReminderScheduler {
     ReminderSettings settings, {
     bool buttons = true,
     bool snooze = false,
+    bool alarm = false,
   }) => NotificationDetails(
     android: AndroidNotificationDetails(
-      channelFor(settings),
-      l10n.reminderChannelName,
-      channelDescription: l10n.reminderChannelDescription,
-      importance: Importance.high,
-      priority: Priority.high,
-      category: AndroidNotificationCategory.reminder,
+      channelFor(settings, alarm: alarm),
+      alarm ? l10n.reminderAlarmChannelName : l10n.reminderChannelName,
+      channelDescription: alarm
+          ? l10n.reminderAlarmChannelDescription
+          : l10n.reminderChannelDescription,
+      importance: alarm ? Importance.max : Importance.high,
+      priority: alarm ? Priority.max : Priority.high,
+      category: alarm
+          ? AndroidNotificationCategory.alarm
+          : AndroidNotificationCategory.reminder,
       icon: 'ic_stat_brisk',
       // Brand orange (BriskTheme.seed) tints the small icon and header.
       color: const Color(0xFFE4572E),
-      sound: _sound(settings),
+      sound: alarm ? _alarmSound(settings) : _sound(settings),
+      // Alarm volume: heard with the ringer silenced, like a clock alarm.
+      audioAttributesUsage: alarm
+          ? AudioAttributesUsage.alarm
+          : AudioAttributesUsage.notification,
+      additionalFlags: alarm ? Int32List.fromList([_flagInsistent]) : null,
       enableVibration: settings.vibration != ReminderVibration.off,
       vibrationPattern: vibrationPattern(settings.vibration),
       actions: [
@@ -198,14 +262,14 @@ final class LocalNotificationScheduler implements ReminderScheduler {
 
   /// Removes reminder channels of earlier choices, so the system settings
   /// only list the one in use.
-  Future<void> _deleteOtherChannels({required String keep}) async {
+  Future<void> _deleteOtherChannels({required Set<String> keep}) async {
     final android = _platform.android;
     if (android == null) return;
     final channels = await android.getNotificationChannels() ?? const [];
     for (final channel in channels) {
       final ours =
           channel.id == channelId || channel.id.startsWith('$channelId.');
-      if (ours && channel.id != keep) {
+      if (ours && !keep.contains(channel.id)) {
         await android.deleteNotificationChannel(channelId: channel.id);
       }
     }

@@ -26,7 +26,22 @@ enum ReminderSound {
   custom,
 }
 
-/// An audio file imported into the phone's notification sounds.
+/// Sound of reminders in alarm mode.
+enum AlarmSound {
+  /// Pairs of beeps, like a bedside alarm clock.
+  beeps,
+
+  /// Fast digital beeps.
+  digital,
+
+  /// The phone's alarm sound.
+  phone,
+
+  /// An audio file the person picked ([ReminderSettings.customAlarm]).
+  custom,
+}
+
+/// An audio file imported into the phone's sounds.
 @immutable
 final class CustomSound {
   const new({required this.uri, required this.name});
@@ -56,6 +71,9 @@ final class ReminderSettings {
     this.vibration = ReminderVibration.system,
     this.sound = ReminderSound.carKey,
     this.customSound,
+    this.alarmMode = false,
+    this.alarmSound = AlarmSound.beeps,
+    this.customAlarm,
   }) : assert(hour >= 0 && hour < 24, 'hour must be 0..23'),
        assert(minute >= 0 && minute < 60, 'minute must be 0..59');
 
@@ -78,6 +96,21 @@ final class ReminderSettings {
   /// chosen again.
   final CustomSound? customSound;
 
+  /// Due and overdue reminders ring like an alarm: on the alarm volume, and
+  /// repeating until the notification is handled.
+  final bool alarmMode;
+
+  final AlarmSound alarmSound;
+
+  /// Last imported alarm file.
+  final CustomSound? customAlarm;
+
+  /// The alarm sound that actually plays (see [effectiveSound]).
+  AlarmSound get effectiveAlarmSound =>
+      alarmSound == AlarmSound.custom && customAlarm == null
+      ? AlarmSound.beeps
+      : alarmSound;
+
   /// The sound that actually plays: a custom choice without a file falls back
   /// to Brisk's own sound.
   ReminderSound get effectiveSound =>
@@ -97,6 +130,9 @@ final class ReminderSettings {
     ReminderVibration? vibration,
     ReminderSound? sound,
     CustomSound? customSound,
+    bool? alarmMode,
+    AlarmSound? alarmSound,
+    CustomSound? customAlarm,
   }) => ReminderSettings(
     enabled: enabled ?? this.enabled,
     hour: hour ?? this.hour,
@@ -105,6 +141,9 @@ final class ReminderSettings {
     vibration: vibration ?? this.vibration,
     sound: sound ?? this.sound,
     customSound: customSound ?? this.customSound,
+    alarmMode: alarmMode ?? this.alarmMode,
+    alarmSound: alarmSound ?? this.alarmSound,
+    customAlarm: customAlarm ?? this.customAlarm,
   );
 
   @override
@@ -116,7 +155,10 @@ final class ReminderSettings {
       other.dayBefore == dayBefore &&
       other.vibration == vibration &&
       other.sound == sound &&
-      other.customSound == customSound;
+      other.customSound == customSound &&
+      other.alarmMode == alarmMode &&
+      other.alarmSound == alarmSound &&
+      other.customAlarm == customAlarm;
 
   @override
   int get hashCode => Object.hash(
@@ -127,5 +169,8 @@ final class ReminderSettings {
     vibration,
     sound,
     customSound,
+    alarmMode,
+    alarmSound,
+    customAlarm,
   );
 }
