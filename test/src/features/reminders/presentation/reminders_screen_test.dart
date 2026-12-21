@@ -1,5 +1,6 @@
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
+import 'package:brisk/src/features/reminders/domain/sound_importer.dart';
 import 'package:brisk/src/features/reminders/presentation/reminders_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,8 +14,16 @@ void main() {
 
   setUp(() => permissions = FakeNotificationPermissions());
 
+  late FakeSoundImporter importer;
+
+  setUp(() => importer = FakeSoundImporter());
+
   Future<ProviderContainer> pump(WidgetTester tester) async {
-    await tester.pumpApp(const RemindersScreen(), permissions: permissions);
+    await tester.pumpApp(
+      const RemindersScreen(),
+      permissions: permissions,
+      overrides: [soundImporterProvider.overrideWithValue(importer)],
+    );
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(
       tester.element(find.byType(RemindersScreen)),
@@ -80,6 +89,79 @@ void main() {
     );
     expect(find.text('Insistente'), findsOneWidget);
     expect(scheduler.previews, 1);
+  });
+
+  group('sound', () {
+    Future<void> openSounds(WidgetTester tester) async {
+      await tester.tap(find.text('Sonido'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('defaults to the car key', (tester) async {
+      await pump(tester);
+
+      expect(find.text('Llave del auto'), findsOneWidget);
+    });
+
+    testWidgets('picking a bundled sound saves it and plays a sample', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      final scheduler =
+          container.read(reminderSchedulerProvider) as FakeReminderScheduler;
+
+      await openSounds(tester);
+      await tester.tap(find.text('Campanita'));
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(reminderSettingsProvider).value?.sound,
+        ReminderSound.bell,
+      );
+      expect(scheduler.previews, 1);
+    });
+
+    testWidgets('imports a sound from the files', (tester) async {
+      importer.result = const CustomSound(uri: 'content://m/1', name: 'Bocina');
+      final container = await pump(tester);
+
+      await openSounds(tester);
+      await tester.tap(find.text('Desde mis archivos…'));
+      await tester.pumpAndSettle();
+
+      final settings = container.read(reminderSettingsProvider).value!;
+      expect(settings.sound, ReminderSound.custom);
+      expect(settings.customSound?.name, 'Bocina');
+      expect(find.text('Bocina'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the file picker changes nothing', (tester) async {
+      final container = await pump(tester);
+
+      await openSounds(tester);
+      await tester.tap(find.text('Desde mis archivos…'));
+      await tester.pumpAndSettle();
+
+      expect(importer.imports, 1);
+      expect(
+        container.read(reminderSettingsProvider).value?.sound,
+        ReminderSound.carKey,
+      );
+    });
+
+    testWidgets('explains when the phone is too old', (tester) async {
+      importer.error = const SoundImportUnsupported();
+      await pump(tester);
+
+      await openSounds(tester);
+      await tester.tap(find.text('Desde mis archivos…'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Los sonidos propios necesitan Android 10 o superior.'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('"Try a reminder" shows a sample', (tester) async {

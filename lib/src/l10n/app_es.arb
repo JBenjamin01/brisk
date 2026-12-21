@@ -123,5 +123,15 @@
   "remindersPreview": "Probar aviso",
   "remindersPreviewHint": "Muestra un aviso de ejemplo ahora",
   "reminderPreviewTitle": "Así te avisa Brisk",
-  "reminderPreviewBody": "Los recordatorios se verán, sonarán y vibrarán así."
+  "reminderPreviewBody": "Los recordatorios se verán, sonarán y vibrarán así.",
+  "remindersSound": "Sonido",
+  "soundCarKey": "Llave del auto",
+  "soundDoorbell": "Timbre",
+  "soundChimes": "Campanas",
+  "soundSignal": "Señal",
+  "soundBell": "Campanita",
+  "soundPhone": "El del celular",
+  "soundFromFiles": "Desde mis archivos…",
+  "soundImportUnsupported": "Los sonidos propios necesitan Android 10 o superior.",
+  "soundImportFailed": "No se pudo usar ese archivo."
 }
