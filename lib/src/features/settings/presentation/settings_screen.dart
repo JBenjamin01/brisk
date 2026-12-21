@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:brisk/src/app/widgets/choice_dialog.dart';
 import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
 import 'package:brisk/src/features/settings/domain/app_preferences.dart';
 import 'package:brisk/src/l10n/l10n.dart';
@@ -44,7 +45,7 @@ class SettingsScreen extends ConsumerWidget {
     AppTheme current,
   ) async {
     final l10n = context.l10n;
-    final picked = await _pick(
+    final picked = await showChoiceDialog(
       context,
       title: l10n.settingsTheme,
       current: current,
@@ -71,7 +72,7 @@ Future<void> pickLanguage(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
   final current =
       ref.read(appPreferencesProvider).value?.language ?? AppLanguage.system;
-  final picked = await _pick(
+  final picked = await showChoiceDialog(
     context,
     title: l10n.settingsLanguage,
     current: current,
@@ -105,28 +106,3 @@ class LanguageButton extends ConsumerWidget {
     onPressed: () => unawaited(pickLanguage(context, ref)),
   );
 }
-
-Future<T?> _pick<T>(
-  BuildContext context, {
-  required String title,
-  required T current,
-  required Map<T, String> options,
-}) => showDialog<T>(
-  context: context,
-  builder: (context) => SimpleDialog(
-    title: Text(title),
-    children: [
-      RadioGroup<T>(
-        groupValue: current,
-        onChanged: (value) => Navigator.pop(context, value),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final MapEntry(:key, :value) in options.entries)
-              RadioListTile<T>(value: key, title: Text(value)),
-          ],
-        ),
-      ),
-    ],
-  ),
-);

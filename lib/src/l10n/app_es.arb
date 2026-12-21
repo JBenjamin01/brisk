@@ -113,5 +113,15 @@
   "remindersDayBefore": "Avisar también un día antes",
   "remindersDayBeforeHint": "Para que puedas organizarte",
   "reminderUpcomingTitle": "Mañana toca prender {car}",
-  "reminderUpcomingBody": "Un aviso para que lo tengas en cuenta."
+  "reminderUpcomingBody": "Un aviso para que lo tengas en cuenta.",
+  "remindersVibration": "Vibración",
+  "vibrationSystem": "La del celular",
+  "vibrationShort": "Corta",
+  "vibrationLong": "Larga",
+  "vibrationInsistent": "Insistente",
+  "vibrationOff": "Sin vibración",
+  "remindersPreview": "Probar aviso",
+  "remindersPreviewHint": "Muestra un aviso de ejemplo ahora",
+  "reminderPreviewTitle": "Así te avisa Brisk",
+  "reminderPreviewBody": "Los recordatorios se verán, sonarán y vibrarán así."
 }

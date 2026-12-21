@@ -316,5 +316,45 @@
   "reminderUpcomingBody": "A heads-up so you can plan for it.",
   "@reminderUpcomingBody": {
     "description": "Body of the heads-up sent the day before a car is due."
+  },
+  "remindersVibration": "Vibration",
+  "@remindersVibration": {
+    "description": "Setting that picks how reminders vibrate."
+  },
+  "vibrationSystem": "Phone default",
+  "@vibrationSystem": {
+    "description": "Vibration option: the phone's default."
+  },
+  "vibrationShort": "Short",
+  "@vibrationShort": {
+    "description": "Vibration option: one short buzz."
+  },
+  "vibrationLong": "Long",
+  "@vibrationLong": {
+    "description": "Vibration option: one long buzz."
+  },
+  "vibrationInsistent": "Insistent",
+  "@vibrationInsistent": {
+    "description": "Vibration option: several buzzes in a row."
+  },
+  "vibrationOff": "No vibration",
+  "@vibrationOff": {
+    "description": "Vibration option: do not vibrate."
+  },
+  "remindersPreview": "Try a reminder",
+  "@remindersPreview": {
+    "description": "Shows a sample reminder notification."
+  },
+  "remindersPreviewHint": "Shows a sample notification now",
+  "@remindersPreviewHint": {
+    "description": "Explains the try-a-reminder action."
+  },
+  "reminderPreviewTitle": "This is how Brisk reminds you",
+  "@reminderPreviewTitle": {
+    "description": "Title of the sample reminder notification."
+  },
+  "reminderPreviewBody": "Reminders will look, sound and vibrate like this.",
+  "@reminderPreviewBody": {
+    "description": "Body of the sample reminder notification."
   }
 }
