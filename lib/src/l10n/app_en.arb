@@ -162,5 +162,24 @@
       }
     }
   },
-  "deleteCarBody": "Its history will be deleted for everyone in the household."
+  "deleteCarBody": "Its history will be deleted for everyone in the household.",
+  "welcomeTitle": "Welcome to Brisk",
+  "welcomeBody": "Brisk is shared with your household: everyone sees the same cars and who started them last.",
+  "onboardingCreate": "Create",
+  "onboardingJoin": "Join",
+  "onboardingYourName": "Your name",
+  "onboardingYourNameHelper": "This is how others in the household will see you",
+  "onboardingYourNameEmpty": "Enter your name",
+  "onboardingHouseholdName": "Household name",
+  "onboardingHouseholdNameHint": "e.g. The García family",
+  "onboardingHouseholdNameEmpty": "Enter a name for the household",
+  "onboardingCode": "Invitation code",
+  "onboardingCodeHelper": "Ask someone in the household for it",
+  "onboardingCodeInvalid": "The code has 8 letters and numbers",
+  "onboardingCodeNotFound": "That code doesn't exist or has changed",
+  "onboardingCreateAction": "Create household",
+  "onboardingJoinAction": "Join household",
+  "errorConnection": "Couldn't connect. Check your internet and try again.",
+  "startupError": "Brisk couldn't start. Check your connection and try again.",
+  "actionRetry": "Try again"
 }
