@@ -44,6 +44,9 @@ final class LocalNotificationScheduler implements ReminderScheduler {
         importance: Importance.high,
         priority: Priority.high,
         category: AndroidNotificationCategory.reminder,
+        icon: 'ic_stat_brisk',
+        // Brand orange (BriskTheme.seed) tints the small icon and header.
+        color: const Color(0xFFE4572E),
       ),
     );
 
