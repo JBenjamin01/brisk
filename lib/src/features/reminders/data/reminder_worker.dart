@@ -5,7 +5,7 @@ import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/local_notification_scheduler.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
-import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
+import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -68,5 +68,5 @@ Future<void> syncRemindersInBackground() async {
     householdId: householdId,
     uid: user.uid,
   ).fetchCars();
-  await sync.sync(cars, ReminderSettings.defaults);
+  await sync.sync(cars, await SharedPreferencesReminderSettingsStore().load());
 }

@@ -10,6 +10,7 @@ import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
+import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,9 +54,11 @@ void main() {
     late FakeReminderScheduler scheduler;
     late InMemoryCarRepository cars;
     late ProviderContainer container;
+    late InMemoryReminderSettingsStore settingsStore;
 
     setUp(() async {
       scheduler = FakeReminderScheduler();
+      settingsStore = InMemoryReminderSettingsStore();
       cars = InMemoryCarRepository(seed: [dueToday]);
       container = ProviderContainer(
         overrides: [
@@ -68,6 +71,7 @@ void main() {
           ),
           carRepositoryProvider.overrideWithValue(cars),
           reminderSchedulerProvider.overrideWithValue(scheduler),
+          reminderSettingsStoreProvider.overrideWithValue(settingsStore),
         ],
       );
       addTearDown(container.dispose);
@@ -86,6 +90,23 @@ void main() {
       await pumpEventQueue();
 
       expect(scheduler.last!.first.fireAt, DateTime(2026, 6, 13, 8));
+    });
+
+    test('follows changes to the reminder settings', () async {
+      await container
+          .read(reminderSettingsProvider.notifier)
+          .save(const ReminderSettings(hour: 18, minute: 15));
+      await pumpEventQueue();
+
+      expect(scheduler.last!.first.fireAt, DateTime(2026, 6, 10, 18, 15));
+      expect(settingsStore.settings.hour, 18);
+
+      await container
+          .read(reminderSettingsProvider.notifier)
+          .save(const ReminderSettings(enabled: false));
+      await pumpEventQueue();
+
+      expect(scheduler.last, isEmpty);
     });
 
     test('cancels everything after leaving the household', () async {

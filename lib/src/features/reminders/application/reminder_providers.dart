@@ -6,8 +6,10 @@ import 'package:brisk/src/features/household/application/session_controller.dart
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/local_notification_scheduler.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
+import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
+import 'package:brisk/src/features/reminders/domain/reminder_settings_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,9 +26,31 @@ final notificationPermissionsProvider = Provider<NotificationPermissions>(
       AndroidNotificationPermissions(ref.watch(notificationsPlatformProvider)),
 );
 
+final reminderSettingsStoreProvider = Provider<ReminderSettingsStore>(
+  (ref) => SharedPreferencesReminderSettingsStore(),
+);
+
 /// Reminder preferences of this device.
-final reminderSettingsProvider = Provider<ReminderSettings>(
-  (ref) => ReminderSettings.defaults,
+final class ReminderSettingsController extends AsyncNotifier<ReminderSettings> {
+  @override
+  Future<ReminderSettings> build() =>
+      ref.watch(reminderSettingsStoreProvider).load();
+
+  Future<void> save(ReminderSettings settings) async {
+    await ref.read(reminderSettingsStoreProvider).save(settings);
+    state = AsyncData(settings);
+  }
+}
+
+final reminderSettingsProvider =
+    AsyncNotifierProvider<ReminderSettingsController, ReminderSettings>(
+      ReminderSettingsController.new,
+    );
+
+/// Current notification permissions; invalidate it when the user returns
+/// from the system settings.
+final notificationAccessProvider = FutureProvider<NotificationAccess>(
+  (ref) => ref.watch(notificationPermissionsProvider).access(),
 );
 
 final reminderSyncProvider = Provider<ReminderSync>(
@@ -40,7 +64,9 @@ final reminderSyncProvider = Provider<ReminderSync>(
 /// app runs. Listen to it once from the app root.
 final reminderAutoSyncProvider = Provider<void>((ref) {
   final sync = ref.watch(reminderSyncProvider);
-  final settings = ref.watch(reminderSettingsProvider);
+  // Wait for the stored settings; the provider runs again once loaded.
+  final settings = ref.watch(reminderSettingsProvider).value;
+  if (settings == null) return;
 
   void run(Future<void> Function() action) => unawaited(
     action().catchError((Object error) {
