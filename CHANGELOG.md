@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+### Added
+
+- Shared households backed by Firebase: cars and starts sync between everyone in the house.
+- Anonymous sign-in on first launch, with a retry screen when the device is offline.
+- Onboarding to create a household or join one with an 8-character invitation code.
+- Household screen: copy or change the invitation code, see members, rename yourself and leave.
+- Starts are recorded under the member's display name.
+- Firestore security rules with 30 emulator tests run in CI (ADR-0006 covers the client config).
+
+### Changed
+
+- Cars are stored in Cloud Firestore instead of memory, so they survive app restarts.
 ## [0.2.0] - 2026-12-21
 
 ### Added
@@ -32,6 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Material 3 light/dark theme with urgency colors.
 - Spanish and English localization; Spanish is the fallback.
 
-[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JBenjamin01/brisk/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JBenjamin01/brisk/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JBenjamin01/brisk/releases/tag/v0.1.0
