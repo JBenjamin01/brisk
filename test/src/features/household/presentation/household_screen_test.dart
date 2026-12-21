@@ -1,0 +1,138 @@
+import 'package:brisk/src/core/firebase/firebase_providers.dart';
+import 'package:brisk/src/core/ids.dart';
+import 'package:brisk/src/features/household/application/session_controller.dart';
+import 'package:brisk/src/features/household/data/household_providers.dart';
+import 'package:brisk/src/features/household/data/in_memory_household_repository.dart';
+import 'package:brisk/src/features/household/domain/household.dart';
+import 'package:brisk/src/features/household/presentation/household_screen.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../helpers/pump_app.dart';
+
+final class _FixedIds implements IdGenerator {
+  @override
+  String next() => testSession.householdId!;
+}
+
+void main() {
+  late InMemoryHouseholdBackend backend;
+  late InMemoryHouseholdRepository mine;
+  late Household household;
+
+  setUp(() async {
+    backend = InMemoryHouseholdBackend();
+    mine = InMemoryHouseholdRepository(
+      uid: 'uid-me',
+      backend: backend,
+      ids: _FixedIds(),
+    );
+    household = await mine.create(name: 'Casa Norte', memberName: 'Ana');
+    await InMemoryHouseholdRepository(
+      uid: 'uid-luis',
+      backend: backend,
+    ).join(code: household.joinCode, memberName: 'Luis');
+  });
+
+  Future<ProviderContainer> pump(WidgetTester tester) async {
+    await tester.pumpApp(
+      const HouseholdScreen(),
+      overrides: [
+        currentUidProvider.overrideWith((ref) async => 'uid-me'),
+        householdRepositoryProvider.overrideWithValue(mine),
+      ],
+    );
+    await tester.pumpAndSettle();
+    return ProviderScope.containerOf(
+      tester.element(find.byType(HouseholdScreen)),
+    );
+  }
+
+  String shownCode(WidgetTester tester) => tester
+      .widget<SelectableText>(find.byKey(const Key('household.code')))
+      .data!;
+
+  testWidgets('shows the name, code and members', (tester) async {
+    await pump(tester);
+
+    expect(find.text('Casa Norte'), findsOneWidget);
+    expect(shownCode(tester), contains('-'));
+    expect(shownCode(tester).replaceAll('-', ''), household.joinCode);
+    expect(find.text('2 miembros'), findsOneWidget);
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('Luis'), findsOneWidget);
+    expect(find.text('Tú'), findsOneWidget);
+  });
+
+  testWidgets('copies the code to the clipboard', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pump(tester);
+
+    await tester.tap(find.text('Copiar'));
+    await tester.pump();
+
+    expect(copied, shownCode(tester));
+    expect(find.text('Código copiado'), findsOneWidget);
+  });
+
+  testWidgets('rotating the code asks first and shows the new one', (
+    tester,
+  ) async {
+    await pump(tester);
+    final before = shownCode(tester);
+
+    await tester.tap(find.text('Cambiar código'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Cambiar código'));
+    await tester.pumpAndSettle();
+
+    expect(shownCode(tester), isNot(before));
+    expect(find.textContaining('Nuevo código'), findsOneWidget);
+  });
+
+  testWidgets('renaming updates the member and the session', (tester) async {
+    final container = await pump(tester);
+
+    await tester.tap(find.byTooltip('Cambiar mi nombre'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('household.renameField')),
+      ' Ana  María ',
+    );
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ana María'), findsOneWidget);
+    expect(container.read(sessionProvider).value?.displayName, 'Ana María');
+  });
+
+  testWidgets('leaving asks first and clears the session', (tester) async {
+    final container = await pump(tester);
+
+    await tester.tap(find.text('Salir de la casa'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Salir de Casa Norte?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Salir'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(currentHouseholdIdProvider), isNull);
+  });
+}

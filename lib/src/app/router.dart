@@ -2,6 +2,7 @@ import 'package:brisk/src/app/routes.dart';
 import 'package:brisk/src/features/cars/presentation/car_detail_screen.dart';
 import 'package:brisk/src/features/cars/presentation/home_screen.dart';
 import 'package:brisk/src/features/household/application/session_controller.dart';
+import 'package:brisk/src/features/household/presentation/household_screen.dart';
 import 'package:brisk/src/features/household/presentation/onboarding_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.welcome,
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: Routes.household,
+        builder: (context, state) => const HouseholdScreen(),
       ),
       GoRoute(
         path: Routes.carPattern,
