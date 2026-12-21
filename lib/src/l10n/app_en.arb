@@ -295,5 +295,26 @@
   "reminderActionSnooze": "Remind me in 1 hour",
   "@reminderActionSnooze": {
     "description": "Notification button that shows the reminder again an hour later."
+  },
+  "remindersDayBefore": "Also the day before",
+  "@remindersDayBefore": {
+    "description": "Setting that adds a heads-up the day before a car is due."
+  },
+  "remindersDayBeforeHint": "A heads-up so you can plan the start",
+  "@remindersDayBeforeHint": {
+    "description": "Explains the day-before reminder setting."
+  },
+  "reminderUpcomingTitle": "{car} is due tomorrow",
+  "@reminderUpcomingTitle": {
+    "description": "Title of the heads-up sent the day before a car is due.",
+    "placeholders": {
+      "car": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderUpcomingBody": "A heads-up so you can plan for it.",
+  "@reminderUpcomingBody": {
+    "description": "Body of the heads-up sent the day before a car is due."
   }
 }

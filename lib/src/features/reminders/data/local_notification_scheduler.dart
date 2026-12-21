@@ -37,7 +37,7 @@ final class LocalNotificationScheduler implements ReminderScheduler {
 
     final exact =
         await _platform.android?.canScheduleExactNotifications() ?? false;
-    final details = NotificationDetails(
+    NotificationDetails details({required bool snooze}) => NotificationDetails(
       android: AndroidNotificationDetails(
         channelId,
         l10n.reminderChannelName,
@@ -53,29 +53,44 @@ final class LocalNotificationScheduler implements ReminderScheduler {
             NotificationActions.started,
             l10n.actionStartedNow,
           ),
-          AndroidNotificationAction(
-            NotificationActions.snooze,
-            l10n.reminderActionSnooze,
-          ),
+          if (snooze)
+            AndroidNotificationAction(
+              NotificationActions.snooze,
+              l10n.reminderActionSnooze,
+            ),
         ],
       ),
     );
+    final pending = details(snooze: true);
+    // A heads-up for tomorrow has nothing to snooze: the car is not due yet.
+    final upcoming = details(snooze: false);
 
     for (final reminder in plan) {
-      final overdue = reminder.kind == ReminderKind.overdue;
+      final (title, body) = switch (reminder.kind) {
+        ReminderKind.upcoming => (
+          l10n.reminderUpcomingTitle(reminder.carName),
+          l10n.reminderUpcomingBody,
+        ),
+        ReminderKind.due => (
+          l10n.reminderDueTitle(reminder.carName),
+          l10n.reminderDueBody,
+        ),
+        ReminderKind.overdue => (
+          l10n.reminderOverdueTitle(reminder.carName),
+          l10n.reminderOverdueBody(reminder.daysOverdue),
+        ),
+      };
       await plugin.zonedSchedule(
         id: reminder.id,
         scheduledDate: tz.TZDateTime.from(reminder.fireAt, tz.local),
-        notificationDetails: details,
+        notificationDetails: reminder.kind == ReminderKind.upcoming
+            ? upcoming
+            : pending,
         androidScheduleMode: exact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
-        title: overdue
-            ? l10n.reminderOverdueTitle(reminder.carName)
-            : l10n.reminderDueTitle(reminder.carName),
-        body: overdue
-            ? l10n.reminderOverdueBody(reminder.daysOverdue)
-            : l10n.reminderDueBody,
+        title: title,
+        body: body,
         payload: reminder.carId,
       );
     }
