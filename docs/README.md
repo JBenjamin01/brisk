@@ -8,5 +8,6 @@
 | [Data model](architecture/data-model.md) | Firestore collections, entities, write operations |
 | [Reminders](architecture/notifications.md) | How notifications are planned and kept in sync |
 | [Security model](architecture/security.md) | Threats, Firestore rules, privacy |
+| [Releasing](releasing.md) | Release flow, signing key and CI secrets |
 | [Decision records](adr/README.md) | Why each major technical choice was made |
 | [Roadmap](roadmap.md) | Milestones up to v1.0.0 |
