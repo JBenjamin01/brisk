@@ -77,12 +77,14 @@ class CarCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                last == null
-                    ? l10n.carNoStartsYet
-                    : l10n.carLastStart(
-                        formatMoment(last, now, l10n),
-                        car.lastStartedBy ?? '—',
-                      ),
+                switch ((last, car.lastStartedBy)) {
+                  (null, _) => l10n.carNoStartsYet,
+                  (final at?, final by?) when by.isNotEmpty =>
+                    l10n.carLastStart(formatMoment(at, now, l10n), by),
+                  (final at?, _) => l10n.carLastStartAnonymous(
+                    formatMoment(at, now, l10n),
+                  ),
+                },
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
