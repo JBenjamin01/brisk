@@ -7,7 +7,7 @@ import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Per-device app settings: language and theme.
+/// Per-device app settings: language, theme and the start sound.
 class SettingsScreen extends ConsumerWidget {
   const new({super.key});
 
@@ -34,6 +34,12 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: Text(_themeLabel(l10n, preferences.theme)),
             onTap: () => unawaited(_pickTheme(context, ref, preferences.theme)),
           ),
+          ListTile(
+            leading: const Icon(Icons.car_repair_outlined),
+            title: Text(l10n.settingsStartSound),
+            subtitle: Text(startSoundLabel(l10n, preferences)),
+            onTap: () => unawaited(_pickStartSound(context, ref, preferences)),
+          ),
         ],
       ),
     );
@@ -58,6 +64,56 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _pickStartSound(
+    BuildContext context,
+    WidgetRef ref,
+    AppPreferences preferences,
+  ) async {
+    final l10n = context.l10n;
+    const fromFiles = 'fromFiles';
+    final picked = await showChoiceDialog<String>(
+      context,
+      title: l10n.settingsStartSound,
+      current: preferences.effectiveStartSound.name,
+      options: {
+        for (final sound in StartSound.values)
+          if (sound != StartSound.custom ||
+              preferences.customStartSound != null)
+            sound.name: startSoundLabel(
+              l10n,
+              preferences.copyWith(startSound: sound),
+            ),
+        fromFiles: l10n.soundFromFiles,
+      },
+    );
+    if (picked == null || !context.mounted) return;
+
+    final controller = ref.read(appPreferencesProvider.notifier);
+    if (picked == fromFiles) {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        final imported = await ref
+            .read(startSoundImporterProvider)
+            .importSound();
+        if (imported == null) return;
+        await controller.setStartSound(StartSound.custom, custom: imported);
+      } on Exception {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.soundImportFailed)));
+        return;
+      }
+    } else {
+      await controller.setStartSound(StartSound.values.byName(picked));
+    }
+    // Lets the person hear the new sound right away.
+    final next = ref.read(appPreferencesProvider).value;
+    if (next == null) return;
+    try {
+      await ref.read(startSoundPlayerProvider).play(next);
+    } on Exception catch (error) {
+      debugPrint('Start sound sample failed: $error');
+    }
+  }
+
   static String _themeLabel(AppLocalizations l10n, AppTheme theme) =>
       switch (theme) {
         AppTheme.system => l10n.settingsThemeSystem,
@@ -65,6 +121,14 @@ class SettingsScreen extends ConsumerWidget {
         AppTheme.dark => l10n.settingsThemeDark,
       };
 }
+
+/// Name of the start sound [preferences] play, in the current language.
+String startSoundLabel(AppLocalizations l10n, AppPreferences preferences) =>
+    switch (preferences.effectiveStartSound) {
+      StartSound.engine => l10n.startSoundEngine,
+      StartSound.off => l10n.startSoundOff,
+      StartSound.custom => preferences.customStartSound!.name,
+    };
 
 /// Opens the language picker from any screen (also before joining a
 /// household) and applies the choice right away.

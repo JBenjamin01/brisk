@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:brisk/src/features/cars/domain/car.dart';
 import 'package:brisk/src/features/cars/presentation/car_actions.dart';
+import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
+import 'package:brisk/src/features/settings/domain/app_preferences.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +20,7 @@ Future<void> recordStartWithUndo(
   final messenger = ScaffoldMessenger.of(context);
   final actions = ref.read(carActionsProvider);
   unawaited(HapticFeedback.mediumImpact());
+  unawaited(_playStartSound(ref));
 
   try {
     final record = at == null
@@ -67,4 +70,18 @@ Future<void> recordPastStart(
   var at = DateTime(date.year, date.month, date.day, time.hour, time.minute);
   if (at.isAfter(now)) at = now;
   await recordStartWithUndo(context, ref, car, at: at);
+}
+
+Future<void> _playStartSound(WidgetRef ref) async {
+  try {
+    await ref
+        .read(startSoundPlayerProvider)
+        .play(
+          ref.read(appPreferencesProvider).value ?? AppPreferences.defaults,
+        );
+  } on Exception catch (error) {
+    // A missing custom file or a busy audio device must not get in the way
+    // of recording the start.
+    debugPrint('Start sound failed: $error');
+  }
 }
