@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:brisk/src/app/router.dart';
 import 'package:brisk/src/app/theme.dart';
 import 'package:brisk/src/core/firebase/firebase_providers.dart';
+import 'package:brisk/src/features/household/application/current_household.dart';
 import 'package:brisk/src/features/household/application/session_controller.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +33,15 @@ class BriskApp extends ConsumerWidget {
             : const _Splash(),
       );
     }
+
+    // Another device may have removed this one, or it left elsewhere: the
+    // household stops being visible, so forget it and go back to onboarding.
+    ref.listen(currentHouseholdProvider, (_, next) {
+      if (next case AsyncData(value: null)
+          when ref.read(currentHouseholdIdProvider) != null) {
+        unawaited(ref.read(sessionProvider.notifier).clear());
+      }
+    });
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,

@@ -54,12 +54,28 @@ void main() {
   });
 
   testWidgets('a device already in a household opens home', (tester) async {
+    final household = await InMemoryHouseholdRepository(
+      uid: 'uid-me',
+      backend: backend,
+    ).create(name: 'Casa', memberName: 'Ana');
     store = InMemorySessionStore(
-      const Session(householdId: 'house-1', displayName: 'Ana'),
+      Session(householdId: household.id, displayName: 'Ana'),
     );
     await boot(tester);
 
     expect(find.text('Todavía no hay autos'), findsOneWidget);
+  });
+
+  testWidgets('a device no longer in its household returns to onboarding', (
+    tester,
+  ) async {
+    store = InMemorySessionStore(
+      const Session(householdId: 'gone', displayName: 'Ana'),
+    );
+    await boot(tester);
+
+    expect(find.text('Bienvenido a Brisk'), findsOneWidget);
+    expect((await store.load()).isInHousehold, isFalse);
   });
 
   testWidgets('creating a household stores the session and opens home', (

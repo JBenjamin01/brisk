@@ -21,7 +21,16 @@ class HomeScreen extends ConsumerWidget {
     final schedules = ref.watch(schedulesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.householdTitle,
+            icon: const Icon(Icons.group_outlined),
+            onPressed: () => context.push(Routes.household),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addCar(context, ref),
         icon: const Icon(Icons.add),
