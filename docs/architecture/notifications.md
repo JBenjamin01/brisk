@@ -50,11 +50,15 @@ same plan replaces notifications instead of duplicating them.
 ## Permissions (Android 13+)
 
 - `POST_NOTIFICATIONS` requested after onboarding, with an explanation screen first.
-- `SCHEDULE_EXACT_ALARM` is optional; without it reminders may arrive a few minutes late.
+- `SCHEDULE_EXACT_ALARM` is optional. Without it Android schedules reminders inexactly and may
+  deliver them up to about an hour late (observed `window=+1h` on Android 15); with it they fire on time.
 - `RECEIVE_BOOT_COMPLETED` to restore alarms after reboot.
 
 ## Known limitations
 
+- `compileSdk` is 37 because `flutter_local_notifications` 23 requires it; `minSdk` stays 26.
+- Force-stopping the app (Settings → Force stop) removes its alarms and background job until it is
+  opened again. Swiping it away from recents does not.
 - Aggressive battery managers (some OEMs) may delay the periodic task. The already-scheduled alarm still
   fires; the worst case is a reminder for a car someone started in the last ~2 hours. The settings
   screen links to the battery-optimization page.
