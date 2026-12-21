@@ -16,6 +16,10 @@ final class SharedPreferencesReminderSettingsStore
   static const _soundKey = 'reminders.sound';
   static const _customUriKey = 'reminders.customSoundUri';
   static const _customNameKey = 'reminders.customSoundName';
+  static const _alarmModeKey = 'reminders.alarmMode';
+  static const _alarmSoundKey = 'reminders.alarmSound';
+  static const _customAlarmUriKey = 'reminders.customAlarmUri';
+  static const _customAlarmNameKey = 'reminders.customAlarmName';
 
   final SharedPreferencesAsync _prefs;
 
@@ -46,7 +50,14 @@ final class SharedPreferencesReminderSettingsStore
         await _prefs.getString(_soundKey),
         defaults.sound,
       ),
-      customSound: await _customSound(),
+      customSound: await _custom(_customUriKey, _customNameKey),
+      alarmMode: await _prefs.getBool(_alarmModeKey) ?? defaults.alarmMode,
+      alarmSound: _byName(
+        AlarmSound.values,
+        await _prefs.getString(_alarmSoundKey),
+        defaults.alarmSound,
+      ),
+      customAlarm: await _custom(_customAlarmUriKey, _customAlarmNameKey),
     );
   }
 
@@ -58,16 +69,29 @@ final class SharedPreferencesReminderSettingsStore
     await _prefs.setBool(_dayBeforeKey, settings.dayBefore);
     await _prefs.setString(_vibrationKey, settings.vibration.name);
     await _prefs.setString(_soundKey, settings.sound.name);
-    final custom = settings.customSound;
-    if (custom != null) {
-      await _prefs.setString(_customUriKey, custom.uri);
-      await _prefs.setString(_customNameKey, custom.name);
-    }
+    await _prefs.setBool(_alarmModeKey, settings.alarmMode);
+    await _prefs.setString(_alarmSoundKey, settings.alarmSound.name);
+    await _saveCustom(settings.customSound, _customUriKey, _customNameKey);
+    await _saveCustom(
+      settings.customAlarm,
+      _customAlarmUriKey,
+      _customAlarmNameKey,
+    );
   }
 
-  Future<CustomSound?> _customSound() async {
-    final uri = await _prefs.getString(_customUriKey);
-    final name = await _prefs.getString(_customNameKey);
+  Future<void> _saveCustom(
+    CustomSound? sound,
+    String uriKey,
+    String nameKey,
+  ) async {
+    if (sound == null) return;
+    await _prefs.setString(uriKey, sound.uri);
+    await _prefs.setString(nameKey, sound.name);
+  }
+
+  Future<CustomSound?> _custom(String uriKey, String nameKey) async {
+    final uri = await _prefs.getString(uriKey);
+    final name = await _prefs.getString(nameKey);
     if (uri == null || name == null) return null;
     return CustomSound(uri: uri, name: name);
   }
