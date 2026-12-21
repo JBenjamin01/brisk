@@ -101,5 +101,12 @@
   "remindersExactTitle": "Avisos puntuales",
   "remindersExactOn": "Los avisos llegan a la hora exacta.",
   "remindersExactOff": "Sin este permiso, Android puede retrasarlos hasta una hora.",
-  "actionAllow": "Permitir"
+  "actionAllow": "Permitir",
+  "settingsTitle": "Ajustes",
+  "settingsLanguage": "Idioma",
+  "settingsLanguageSystem": "Idioma del celular",
+  "settingsTheme": "Tema",
+  "settingsThemeSystem": "Igual que el celular",
+  "settingsThemeLight": "Claro",
+  "settingsThemeDark": "Oscuro"
 }

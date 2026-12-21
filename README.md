@@ -39,7 +39,7 @@ remembers who started which one, or when. Brisk keeps that answer in one shared 
 - **Reminders that just work.** A notification on the day a car is due, at the time you choose, even when
   the app is closed. They update when someone else starts the car.
 - **No accounts.** Anonymous sign-in; the household code is the only thing you share.
-- **Spanish and English**, light and dark theme.
+- **Spanish and English**, light and dark theme: follow the phone or pick them in Settings.
 
 ## Install
 

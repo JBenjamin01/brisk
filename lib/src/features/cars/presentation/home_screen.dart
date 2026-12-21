@@ -36,6 +36,11 @@ class HomeScreen extends ConsumerWidget {
               icon: const Icon(Icons.group_outlined),
               onPressed: () => context.push(Routes.household),
             ),
+            IconButton(
+              tooltip: l10n.settingsTitle,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.push(Routes.settings),
+            ),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(

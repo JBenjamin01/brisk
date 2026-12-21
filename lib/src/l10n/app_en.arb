@@ -263,5 +263,33 @@
   "remindersExactTitle": "On-time reminders",
   "remindersExactOn": "Reminders arrive right on time.",
   "remindersExactOff": "Without this permission Android may delay them by up to an hour.",
-  "actionAllow": "Allow"
+  "actionAllow": "Allow",
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen."
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Setting that picks the app language."
+  },
+  "settingsLanguageSystem": "Phone language",
+  "@settingsLanguageSystem": {
+    "description": "Language option that follows the device language."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Setting that picks light or dark appearance."
+  },
+  "settingsThemeSystem": "Same as the phone",
+  "@settingsThemeSystem": {
+    "description": "Theme option that follows the device."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Light theme option."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Dark theme option."
+  }
 }

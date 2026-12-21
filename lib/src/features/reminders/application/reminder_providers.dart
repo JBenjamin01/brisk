@@ -10,6 +10,8 @@ import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart'
 import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings_store.dart';
+import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
+import 'package:brisk/src/features/settings/domain/app_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,7 +20,12 @@ final notificationsPlatformProvider = Provider<NotificationsPlatform>(
 );
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>(
-  (ref) => LocalNotificationScheduler(ref.watch(notificationsPlatformProvider)),
+  (ref) => LocalNotificationScheduler(
+    ref.watch(notificationsPlatformProvider),
+    strings: () => localizationsForLanguage(
+      ref.read(appPreferencesProvider).value?.language ?? AppLanguage.system,
+    ),
+  ),
 );
 
 final notificationPermissionsProvider = Provider<NotificationPermissions>(
@@ -67,6 +74,15 @@ final reminderAutoSyncProvider = Provider<void>((ref) {
   // Wait for the stored settings; the provider runs again once loaded.
   final settings = ref.watch(reminderSettingsProvider).value;
   if (settings == null) return;
+  // Notification text follows the chosen language: re-apply when it changes.
+  final language = ref.watch(
+    appPreferencesProvider.select(
+      (preferences) => preferences.isLoading
+          ? null
+          : preferences.value?.language ?? AppLanguage.system,
+    ),
+  );
+  if (language == null) return;
 
   void run(Future<void> Function() action) => unawaited(
     action().catchError((Object error) {

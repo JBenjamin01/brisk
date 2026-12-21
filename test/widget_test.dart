@@ -11,6 +11,9 @@ import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
+import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
+import 'package:brisk/src/features/settings/data/app_preferences_stores.dart';
+import 'package:brisk/src/features/settings/domain/app_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +37,8 @@ void main() {
     WidgetTester tester, {
     Future<String> Function()? signIn,
     bool settle = true,
+    Locale? locale = const Locale('es'),
+    AppPreferences preferences = AppPreferences.defaults,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -51,11 +56,14 @@ void main() {
           reminderSettingsStoreProvider.overrideWithValue(
             InMemoryReminderSettingsStore(),
           ),
+          appPreferencesStoreProvider.overrideWithValue(
+            InMemoryAppPreferencesStore(preferences),
+          ),
           notificationPermissionsProvider.overrideWithValue(
             FakeNotificationPermissions(),
           ),
         ],
-        child: const BriskApp(locale: Locale('es')),
+        child: BriskApp(locale: locale),
       ),
     );
     if (settle) await tester.pumpAndSettle();
@@ -66,6 +74,30 @@ void main() {
 
     expect(find.text('Bienvenido a Brisk'), findsOneWidget);
     expect(find.text('Todavía no hay autos'), findsNothing);
+  });
+
+  testWidgets('the language picked in the app wins over the phone', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+    await boot(tester, locale: null);
+    expect(find.text('Welcome to Brisk'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Español'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bienvenido a Brisk'), findsOneWidget);
+  });
+
+  testWidgets('applies the stored theme', (tester) async {
+    await boot(tester, preferences: const AppPreferences(theme: AppTheme.dark));
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
   });
 
   testWidgets('a device already in a household opens home', (tester) async {
