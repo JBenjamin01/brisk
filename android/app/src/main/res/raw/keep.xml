@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Referenced only by name from Dart (flutter_local_notifications), so the
-     release resource shrinker cannot see it being used. -->
+     release resource shrinker cannot see them being used. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_brisk" />
+    tools:keep="@drawable/ic_stat_brisk,@raw/brisk_*" />

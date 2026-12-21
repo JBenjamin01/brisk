@@ -1,0 +1,25 @@
+# Sounds
+
+Brisk ships a few short sounds. All of them come from [Freesound](https://freesound.org) under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain): no attribution is
+required, but the authors are credited here. They were trimmed, mixed down to mono, loudness-normalized
+(EBU R128, −16 LUFS) and encoded as Ogg Vorbis.
+
+## Reminder sounds (`android/app/src/main/res/raw`)
+
+| Resource | In the app | Source |
+|---|---|---|
+| `brisk_car_key.ogg` | Car key (default) | [Car Lock](https://freesound.org/s/396448/) by hz37 |
+| `brisk_doorbell.ogg` | Doorbell | [Doorbell Notification](https://freesound.org/s/415763/) by TheBuilder15 |
+| `brisk_chimes.ogg` | Chimes | [Computer Chimes - Notification](https://freesound.org/s/351879/) by marlonnnnnn |
+| `brisk_signal.ogg` | Signal | [Signal-Ring 1](https://freesound.org/s/399315/) by Vendarro |
+| `brisk_bell.ogg` | Little bell | [Ding Ding Small Bell](https://freesound.org/s/173932/) by JohnsonBrandEditing (first ding) |
+
+The raw resources are only referenced by name from Dart, so `res/raw/keep.xml` keeps them through
+release resource shrinking.
+
+## Custom sounds
+
+A sound picked from the phone's files is copied through MediaStore into `Notifications/Brisk`, where
+the notification system (another process) can play it. This needs Android 10 or newer; older phones
+keep the bundled sounds and the phone's own.
