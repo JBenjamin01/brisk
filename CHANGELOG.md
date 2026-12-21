@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
+### Added
+
+- Settings screen (gear icon on the home screen) with language (phone, Español, English) and theme
+  (phone, light, dark). The language can also be changed from the welcome screen, and notifications
+  follow it.
+- Notification buttons: "I started it" records the start without opening the app, and "Remind me in
+  1 hour" snoozes the reminder.
+- Optional heads-up the day before a car is due.
+- Reminder sounds: a car-key chirp by default, four other bundled sounds, the phone's own, or a file
+  from the phone (Android 10+).
+- Vibration choice (phone default, short, long, insistent, none) and a "Try a reminder" button.
+- Alarm mode: reminders for due cars ring like an alarm clock until handled, even on silent, with two
+  bundled alarm sounds, the phone's alarm or a file.
+- An engine start sound when a start is recorded, replaceable by a file or turned off in Settings.
+- Sound credits in [docs/sounds.md](docs/sounds.md); all bundled sounds are CC0.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
@@ -82,7 +100,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Material 3 light/dark theme with urgency colors.
 - Spanish and English localization; Spanish is the fallback.
 
-[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/JBenjamin01/brisk/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/JBenjamin01/brisk/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/JBenjamin01/brisk/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JBenjamin01/brisk/compare/v0.2.0...v0.3.0
