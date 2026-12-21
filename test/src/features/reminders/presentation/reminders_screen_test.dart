@@ -1,0 +1,99 @@
+import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
+import 'package:brisk/src/features/reminders/presentation/reminders_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../helpers/fake_reminders.dart';
+import '../../../../helpers/pump_app.dart';
+
+void main() {
+  late FakeNotificationPermissions permissions;
+
+  setUp(() => permissions = FakeNotificationPermissions());
+
+  Future<ProviderContainer> pump(WidgetTester tester) async {
+    await tester.pumpApp(const RemindersScreen(), permissions: permissions);
+    await tester.pumpAndSettle();
+    return ProviderScope.containerOf(
+      tester.element(find.byType(RemindersScreen)),
+    );
+  }
+
+  testWidgets('shows the defaults', (tester) async {
+    await pump(tester);
+
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isTrue,
+    );
+    expect(find.text('8:00'), findsOneWidget);
+    expect(
+      find.text('Sin este permiso, Android puede retrasarlos hasta una hora.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('turning reminders off is saved', (tester) async {
+    final container = await pump(tester);
+
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+
+    expect(container.read(reminderSettingsProvider).value?.enabled, isFalse);
+  });
+
+  testWidgets('asks for exact alarms from the "Allow" button', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('Permitir'));
+    await tester.pump();
+
+    expect(permissions.exactRequests, 1);
+  });
+
+  testWidgets('hides the button once exact alarms are allowed', (tester) async {
+    permissions.current = (notifications: true, exactAlarms: true);
+    await pump(tester);
+
+    expect(find.text('Permitir'), findsNothing);
+    expect(find.text('Los avisos llegan a la hora exacta.'), findsOneWidget);
+  });
+
+  testWidgets('warns when notifications are off and opens settings', (
+    tester,
+  ) async {
+    permissions.current = (notifications: false, exactAlarms: false);
+    await pump(tester);
+
+    expect(
+      find.text(
+        'Las notificaciones de Brisk están desactivadas en este celular.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Abrir ajustes'));
+    await tester.pump();
+
+    expect(permissions.settingsOpened, 1);
+  });
+
+  testWidgets('picking a time saves it', (tester) async {
+    final container = await pump(tester);
+
+    await tester.tap(find.text('Hora del aviso'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byTooltip('Cambiar al modo de introducción de texto'),
+    );
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '7');
+    await tester.enterText(fields.at(1), '30');
+    await tester.tap(find.text('ACEPTAR'));
+    await tester.pumpAndSettle();
+
+    final saved = container.read(reminderSettingsProvider).value!;
+    expect((saved.hour, saved.minute), (7, 30));
+  });
+}

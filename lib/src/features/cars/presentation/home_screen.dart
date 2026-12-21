@@ -27,6 +27,11 @@ class HomeScreen extends ConsumerWidget {
           title: Text(l10n.appTitle),
           actions: [
             IconButton(
+              tooltip: l10n.remindersTitle,
+              icon: const Icon(Icons.notifications_outlined),
+              onPressed: () => context.push(Routes.reminders),
+            ),
+            IconButton(
               tooltip: l10n.householdTitle,
               icon: const Icon(Icons.group_outlined),
               onPressed: () => context.push(Routes.household),
