@@ -28,9 +28,10 @@ final class ReminderSync {
         settings: settings,
         snoozes: await _snoozes.load(now),
       ),
+      settings,
     );
   }
 
   /// Cancels every pending reminder (e.g. after leaving the household).
-  Future<void> clear() => _scheduler.apply(const []);
+  Future<void> clear() => _scheduler.apply(const [], ReminderSettings.defaults);
 }

@@ -1,5 +1,6 @@
 import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
+import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 
 /// Records every plan instead of touching Android notifications.
 final class FakeReminderScheduler implements ReminderScheduler {
@@ -7,8 +8,20 @@ final class FakeReminderScheduler implements ReminderScheduler {
 
   List<PlannedReminder>? get last => plans.isEmpty ? null : plans.last;
 
+  final settings = <ReminderSettings>[];
+  int previews = 0;
+
   @override
-  Future<void> apply(List<PlannedReminder> plan) async => plans.add(plan);
+  Future<void> apply(
+    List<PlannedReminder> plan,
+    ReminderSettings settings,
+  ) async {
+    plans.add(plan);
+    this.settings.add(settings);
+  }
+
+  @override
+  Future<void> preview(ReminderSettings settings) async => previews++;
 }
 
 final class FakeNotificationPermissions implements NotificationPermissions {

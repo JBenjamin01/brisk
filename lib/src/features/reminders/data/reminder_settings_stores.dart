@@ -12,6 +12,7 @@ final class SharedPreferencesReminderSettingsStore
   static const _hourKey = 'reminders.hour';
   static const _minuteKey = 'reminders.minute';
   static const _dayBeforeKey = 'reminders.dayBefore';
+  static const _vibrationKey = 'reminders.vibration';
 
   final SharedPreferencesAsync _prefs;
 
@@ -32,6 +33,7 @@ final class SharedPreferencesReminderSettingsStore
       hour: validTime ? hour : defaults.hour,
       minute: validTime ? minute : defaults.minute,
       dayBefore: await _prefs.getBool(_dayBeforeKey) ?? defaults.dayBefore,
+      vibration: _vibration(await _prefs.getString(_vibrationKey)),
     );
   }
 
@@ -41,7 +43,12 @@ final class SharedPreferencesReminderSettingsStore
     await _prefs.setInt(_hourKey, settings.hour);
     await _prefs.setInt(_minuteKey, settings.minute);
     await _prefs.setBool(_dayBeforeKey, settings.dayBefore);
+    await _prefs.setString(_vibrationKey, settings.vibration.name);
   }
+
+  static ReminderVibration _vibration(String? name) =>
+      ReminderVibration.values.where((v) => v.name == name).firstOrNull ??
+      ReminderSettings.defaults.vibration;
 }
 
 /// [ReminderSettingsStore] kept in memory. Used in tests.

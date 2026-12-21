@@ -150,5 +150,13 @@ void main() {
 
       expect(scheduler.last, isEmpty);
     });
+
+    test('passes the settings to the scheduler', () async {
+      const settings = ReminderSettings(vibration: ReminderVibration.long);
+      await container.read(reminderSettingsProvider.notifier).save(settings);
+      await pumpEventQueue();
+
+      expect(scheduler.settings.last, settings);
+    });
   });
 }

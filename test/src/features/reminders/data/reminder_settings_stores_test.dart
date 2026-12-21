@@ -24,10 +24,18 @@ void main() {
       hour: 21,
       minute: 45,
       dayBefore: true,
+      vibration: ReminderVibration.insistent,
     );
     await SharedPreferencesReminderSettingsStore().save(settings);
 
     expect(await SharedPreferencesReminderSettingsStore().load(), settings);
+  });
+
+  test('ignores an unknown vibration', () async {
+    await SharedPreferencesAsync().setString('reminders.vibration', 'disco');
+
+    final loaded = await SharedPreferencesReminderSettingsStore().load();
+    expect(loaded.vibration, ReminderVibration.system);
   });
 
   test('ignores an invalid stored time', () async {
