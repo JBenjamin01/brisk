@@ -11,9 +11,12 @@ abstract final class BriskTheme {
   static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
+    // Fidelity keeps the primary close to the brand orange instead of the
+    // muted tone the default tonal-spot variant derives from it.
     final scheme = ColorScheme.fromSeed(
       seedColor: seed,
       brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     );
     final isDark = brightness == Brightness.dark;
 
