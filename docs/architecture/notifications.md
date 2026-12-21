@@ -34,6 +34,7 @@ sequenceDiagram
 
 | Kind | When |
 |---|---|
+| `upcoming` | Optional heads-up the day before the due day, at the reminder time. Off by default. |
 | `due` | Due day at the reminder time (default 08:00). Never-started cars count as due from today. |
 | `overdue` | Every following day at the reminder time while the car stays overdue. |
 
@@ -49,7 +50,8 @@ same plan replaces notifications instead of duplicating them.
 
 ## Notification buttons
 
-Every reminder carries the car id as payload and two buttons:
+Every reminder carries the car id as payload and two buttons (the day-before heads-up only shows
+**I started it**, since the car is not due yet):
 
 | Button | Effect |
 |---|---|
@@ -78,10 +80,12 @@ The **Reminders** screen, reached from the bell icon on the home screen:
 
 - switch reminders on or off
 - pick the reminder time
+- also remind the day before a car is due
 - allow on-time reminders: opens the system page for exact alarms
 - open the notification settings when Brisk notifications are blocked
 
-Settings are stored in shared preferences (`reminders.enabled`, `reminders.hour`, `reminders.minute`)
+Settings are stored in shared preferences (`reminders.enabled`, `reminders.hour`, `reminders.minute`,
+`reminders.dayBefore`)
 and read by both the app and the background task. Changing them re-applies the plan immediately.
 
 ## Known limitations
