@@ -25,6 +25,8 @@ void main() {
       minute: 45,
       dayBefore: true,
       vibration: ReminderVibration.insistent,
+      sound: ReminderSound.custom,
+      customSound: CustomSound(uri: 'content://media/1', name: 'Bocina'),
     );
     await SharedPreferencesReminderSettingsStore().save(settings);
 

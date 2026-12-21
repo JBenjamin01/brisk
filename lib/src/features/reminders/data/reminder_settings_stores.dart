@@ -13,6 +13,9 @@ final class SharedPreferencesReminderSettingsStore
   static const _minuteKey = 'reminders.minute';
   static const _dayBeforeKey = 'reminders.dayBefore';
   static const _vibrationKey = 'reminders.vibration';
+  static const _soundKey = 'reminders.sound';
+  static const _customUriKey = 'reminders.customSoundUri';
+  static const _customNameKey = 'reminders.customSoundName';
 
   final SharedPreferencesAsync _prefs;
 
@@ -33,7 +36,17 @@ final class SharedPreferencesReminderSettingsStore
       hour: validTime ? hour : defaults.hour,
       minute: validTime ? minute : defaults.minute,
       dayBefore: await _prefs.getBool(_dayBeforeKey) ?? defaults.dayBefore,
-      vibration: _vibration(await _prefs.getString(_vibrationKey)),
+      vibration: _byName(
+        ReminderVibration.values,
+        await _prefs.getString(_vibrationKey),
+        defaults.vibration,
+      ),
+      sound: _byName(
+        ReminderSound.values,
+        await _prefs.getString(_soundKey),
+        defaults.sound,
+      ),
+      customSound: await _customSound(),
     );
   }
 
@@ -44,11 +57,23 @@ final class SharedPreferencesReminderSettingsStore
     await _prefs.setInt(_minuteKey, settings.minute);
     await _prefs.setBool(_dayBeforeKey, settings.dayBefore);
     await _prefs.setString(_vibrationKey, settings.vibration.name);
+    await _prefs.setString(_soundKey, settings.sound.name);
+    final custom = settings.customSound;
+    if (custom != null) {
+      await _prefs.setString(_customUriKey, custom.uri);
+      await _prefs.setString(_customNameKey, custom.name);
+    }
   }
 
-  static ReminderVibration _vibration(String? name) =>
-      ReminderVibration.values.where((v) => v.name == name).firstOrNull ??
-      ReminderSettings.defaults.vibration;
+  Future<CustomSound?> _customSound() async {
+    final uri = await _prefs.getString(_customUriKey);
+    final name = await _prefs.getString(_customNameKey);
+    if (uri == null || name == null) return null;
+    return CustomSound(uri: uri, name: name);
+  }
+
+  static T _byName<T extends Enum>(List<T> values, String? name, T fallback) =>
+      values.where((value) => value.name == name).firstOrNull ?? fallback;
 }
 
 /// [ReminderSettingsStore] kept in memory. Used in tests.

@@ -16,16 +16,17 @@ import 'package:timezone/timezone.dart' as tz;
 /// Uses exact alarms when the user allowed them and inexact ones otherwise
 /// (they may arrive a few minutes late).
 ///
-/// Android fixes a channel's vibration when the channel is created, so each
-/// vibration choice gets its own channel and the unused ones are deleted.
+/// Android fixes a channel's sound and vibration when the channel is created,
+/// so each combination gets its own channel and the unused ones are deleted.
 final class LocalNotificationScheduler implements ReminderScheduler {
   new(this._platform, {AppLocalizations Function()? strings})
     : _strings =
           strings ??
           (() => localizationsFor(PlatformDispatcher.instance.locale));
 
-  /// Channel of the default settings. Kept from the first version so the
-  /// choices people made for it in the system settings survive.
+  /// Channel of the phone's own sound and vibration: the one Brisk used
+  /// before sounds could be chosen, so tweaks made to it in the system
+  /// settings survive.
   static const channelId = 'reminders';
 
   /// Id of the sample reminder shown by [preview]. Planned ids are hashes, a
@@ -36,10 +37,47 @@ final class LocalNotificationScheduler implements ReminderScheduler {
   final AppLocalizations Function() _strings;
 
   /// Notification channel for [settings].
-  static String channelFor(ReminderSettings settings) =>
-      settings.vibration == ReminderVibration.system
-      ? channelId
-      : '$channelId.vibration.${settings.vibration.name}';
+  static String channelFor(ReminderSettings settings) {
+    final sound = settings.effectiveSound;
+    if (sound == ReminderSound.phone &&
+        settings.vibration == ReminderVibration.system) {
+      return channelId;
+    }
+    final soundKey = sound == ReminderSound.custom
+        ? 'custom:${settings.customSound!.uri}'
+        : sound.name;
+    return '$channelId.${_hash('$soundKey|${settings.vibration.name}')}';
+  }
+
+  /// Raw resource of each bundled sound (`android/app/src/main/res/raw`).
+  static const Map<ReminderSound, String> bundledSounds = {
+    ReminderSound.carKey: 'brisk_car_key',
+    ReminderSound.doorbell: 'brisk_doorbell',
+    ReminderSound.chimes: 'brisk_chimes',
+    ReminderSound.signal: 'brisk_signal',
+    ReminderSound.bell: 'brisk_bell',
+  };
+
+  static AndroidNotificationSound? _sound(ReminderSettings settings) {
+    final sound = settings.effectiveSound;
+    return switch (sound) {
+      ReminderSound.phone => null,
+      ReminderSound.custom => UriAndroidNotificationSound(
+        settings.customSound!.uri,
+      ),
+      _ => RawResourceAndroidNotificationSound(bundledSounds[sound]),
+    };
+  }
+
+  /// 8 hex digits of FNV-1a: stable across runs, short enough for an id.
+  static String _hash(String key) {
+    var hash = 0x811c9dc5;
+    for (final unit in key.codeUnits) {
+      hash ^= unit;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    return hash.toRadixString(16).padLeft(8, '0');
+  }
 
   /// Vibration in milliseconds: wait, vibrate, wait, vibrate...
   static Int64List? vibrationPattern(ReminderVibration vibration) =>
@@ -140,6 +178,7 @@ final class LocalNotificationScheduler implements ReminderScheduler {
       icon: 'ic_stat_brisk',
       // Brand orange (BriskTheme.seed) tints the small icon and header.
       color: const Color(0xFFE4572E),
+      sound: _sound(settings),
       enableVibration: settings.vibration != ReminderVibration.off,
       vibrationPattern: vibrationPattern(settings.vibration),
       actions: [
