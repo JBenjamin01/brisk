@@ -40,6 +40,8 @@ remembers who started which one, or when. Brisk keeps that answer in one shared 
   the app is closed. They update when someone else starts the car.
 - **No accounts.** Anonymous sign-in; the household code is the only thing you share.
 - **Spanish and English**, light and dark theme: follow the phone or pick them in Settings.
+- **Your sound, your vibration.** A car-key chirp by default, other bundled sounds or one from your files;
+  pick the vibration and try it on the spot.
 
 ## Install
 
