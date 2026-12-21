@@ -7,6 +7,7 @@ import 'package:brisk/src/features/household/data/in_memory_household_repository
 import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
+import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,6 +44,9 @@ void main() {
           ),
           carRepositoryProvider.overrideWithValue(cars),
           reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
+          reminderSettingsStoreProvider.overrideWithValue(
+            InMemoryReminderSettingsStore(),
+          ),
           notificationPermissionsProvider.overrideWithValue(
             FakeNotificationPermissions(),
           ),

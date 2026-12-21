@@ -90,5 +90,15 @@
   "reminderPermissionTitle": "¿Activar recordatorios?",
   "reminderPermissionBody": "Brisk te avisará el día que toque prender cada auto, aunque no abras la app.",
   "actionNotNow": "Ahora no",
-  "actionTurnOn": "Activar"
+  "actionTurnOn": "Activar",
+  "remindersTitle": "Recordatorios",
+  "remindersEnabled": "Avisarme cuando toque prender",
+  "remindersEnabledHint": "Solo en este celular",
+  "remindersTime": "Hora del aviso",
+  "remindersNotificationsOff": "Las notificaciones de Brisk están desactivadas en este celular.",
+  "actionOpenSettings": "Abrir ajustes",
+  "remindersExactTitle": "Avisos puntuales",
+  "remindersExactOn": "Los avisos llegan a la hora exacta.",
+  "remindersExactOff": "Sin este permiso, Android puede retrasarlos hasta una hora.",
+  "actionAllow": "Permitir"
 }

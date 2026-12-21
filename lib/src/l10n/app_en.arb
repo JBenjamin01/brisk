@@ -249,5 +249,15 @@
   "reminderPermissionTitle": "Turn on reminders?",
   "reminderPermissionBody": "Brisk will notify you on the day each car needs starting, even if you don't open the app.",
   "actionNotNow": "Not now",
-  "actionTurnOn": "Turn on"
+  "actionTurnOn": "Turn on",
+  "remindersTitle": "Reminders",
+  "remindersEnabled": "Notify me when a car is due",
+  "remindersEnabledHint": "On this phone only",
+  "remindersTime": "Reminder time",
+  "remindersNotificationsOff": "Brisk notifications are turned off on this phone.",
+  "actionOpenSettings": "Open settings",
+  "remindersExactTitle": "On-time reminders",
+  "remindersExactOn": "Reminders arrive right on time.",
+  "remindersExactOff": "Without this permission Android may delay them by up to an hour.",
+  "actionAllow": "Allow"
 }

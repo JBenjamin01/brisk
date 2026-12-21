@@ -8,6 +8,7 @@ import 'package:brisk/src/features/household/data/household_providers.dart';
 import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
+import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -46,6 +47,9 @@ extension PumpApp on WidgetTester {
             InMemorySessionStore(testSession),
           ),
           reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
+          reminderSettingsStoreProvider.overrideWithValue(
+            InMemoryReminderSettingsStore(),
+          ),
           notificationPermissionsProvider.overrideWithValue(
             permissions ?? FakeNotificationPermissions(),
           ),
