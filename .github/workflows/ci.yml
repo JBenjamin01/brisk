@@ -66,7 +66,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
+
+      # Caches Gradle dependencies across runs, so builds rarely hit Maven
+      # Central (which rate-limits shared runners).
+      - uses: gradle/actions/setup-gradle@v4
 
       - uses: subosito/flutter-action@v2
         with:
@@ -76,8 +79,16 @@ jobs:
 
       - run: flutter pub get && flutter gen-l10n
 
+      # Retries absorb transient network errors (e.g. HTTP 429) while Gradle
+      # downloads dependencies.
       - name: Build
-        run: flutter build apk --debug
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --debug && exit 0
+            echo "::warning::Build attempt $attempt failed, retrying in 60s"
+            sleep 60
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
