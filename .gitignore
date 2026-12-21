@@ -57,3 +57,10 @@ app.*.map.json
 
 # Generated localizations (flutter gen-l10n)
 lib/src/l10n/generated/
+
+# Node / Firebase tooling
+node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
