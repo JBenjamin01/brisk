@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Notification small icon: the Brisk mark cropped to its bounds. Android
+  draws it as a white silhouette, so only the alpha channel matters.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group
+        android:translateX="-24"
+        android:translateY="-25">
+        <path
+            android:pathData="M64.33,36.58 A22,22 0,1 1,43.67 36.58 M54,30 V50 M48.2,57.6 L32.6,61 M59.8,57.6 L75.4,61 M48,56 A6,6 0,1 0,60 56 A6,6 0,1 0,48 56"
+            android:strokeWidth="6.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

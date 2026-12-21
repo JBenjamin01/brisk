@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Brisk mark: a steering wheel whose top spoke is the power symbol.
+  Drawn on the 108dp adaptive-icon grid; the artwork stays inside the
+  66dp safe zone so no launcher mask clips it. Also used as the themed
+  (monochrome) icon and as the Android 12+ splash icon.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M64.33,36.58 A22,22 0,1 1,43.67 36.58 M54,30 V50 M48.2,57.6 L32.6,61 M59.8,57.6 L75.4,61 M48,56 A6,6 0,1 0,60 56 A6,6 0,1 0,48 56"
+        android:strokeWidth="6.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
