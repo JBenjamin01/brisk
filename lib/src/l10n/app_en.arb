@@ -115,5 +115,52 @@
     }
   },
   "actionUndo": "Undo",
-  "errorSaving": "Couldn't save. Try again."
+  "errorSaving": "Couldn't save. Try again.",
+  "actionAddCar": "Add car",
+  "actionSave": "Save",
+  "actionEdit": "Edit",
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionDeleteCar": "Delete car",
+  "actionDeleteStart": "Delete this start",
+  "actionRecordPastStart": "Record a start at another time",
+  "carFormAddTitle": "New car",
+  "carFormEditTitle": "Edit car",
+  "carFormName": "Name",
+  "carFormNameHint": "e.g. Gray pickup",
+  "carFormNameEmpty": "Enter a name",
+  "carFormNameTooLong": "Use at most {max} characters",
+  "@carFormNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "carFormInterval": "Start every",
+  "carFormIntervalInvalid": "Enter a number from {min} to {max}",
+  "@carFormIntervalInvalid": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "carFormIntervalLess": "Fewer days",
+  "carFormIntervalMore": "More days",
+  "carNotFound": "This car no longer exists.",
+  "historyTitle": "History",
+  "historyEmpty": "No starts recorded yet.",
+  "deleteCarTitle": "Delete {car}?",
+  "@deleteCarTitle": {
+    "placeholders": {
+      "car": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCarBody": "Its history will be deleted for everyone in the household."
 }
