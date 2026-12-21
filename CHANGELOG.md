@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
+### Added
+
+- Reminders: a notification on the day each car is due, and every following day while it stays overdue.
+- Reminders follow the household: starting a car on any phone cancels its pending reminders, while the
+  app is open and through a background refresh every ~2 hours when it is closed.
+- Reminders survive a device restart.
+- Reminders screen: turn reminders on or off, pick the time, allow on-time (exact) reminders.
+- A short explanation before Android's notification permission prompt.
+
+### Changed
+
+- The Android app compiles against API 37 (required by the notifications plugin); minimum Android
+  version is still 8.0.
+
+### Fixed
+
+- CI caches Gradle and retries the APK build, so Maven Central rate limits no longer fail it.
 ## [0.3.0] - 2026-12-21
 
 ### Added
@@ -46,7 +65,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Material 3 light/dark theme with urgency colors.
 - Spanish and English localization; Spanish is the fallback.
 
-[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/JBenjamin01/brisk/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JBenjamin01/brisk/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JBenjamin01/brisk/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JBenjamin01/brisk/releases/tag/v0.1.0
