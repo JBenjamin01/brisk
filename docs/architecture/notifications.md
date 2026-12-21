@@ -34,10 +34,18 @@ sequenceDiagram
 
 | Kind | When |
 |---|---|
-| `due` | Due day at the reminder time (default 08:00). If that moment already passed today, in 1 minute. |
-| `overdue` | Every following day at the reminder time while the car stays overdue (max 3 days ahead scheduled). |
+| `due` | Due day at the reminder time (default 08:00). Never-started cars count as due from today. |
+| `overdue` | Every following day at the reminder time while the car stays overdue. |
 
-Notification ids are derived from `hash(carId, kind, date)` so re-applying the same plan is idempotent.
+Each car gets one reminder per day, starting on the first day that needs action and covering three more
+days, so reminders keep coming even if the app is not opened.
+
+Only future moments are planned. A reminder whose time already passed today is **not** fired late,
+because the plan is re-applied on every app start and a catch-up rule would notify again each time;
+the home screen already shows the car as pending.
+
+Notification ids are a stable 31-bit FNV-1a hash of `carId` and the calendar day, so re-applying the
+same plan replaces notifications instead of duplicating them.
 
 ## Permissions (Android 13+)
 
