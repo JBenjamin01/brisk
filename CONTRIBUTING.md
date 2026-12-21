@@ -71,5 +71,5 @@ Significant technical decisions get an ADR in `docs/adr/` in the same pull reque
 
 ## Releases
 
-Maintainers tag `vX.Y.Z` on `main` after updating `CHANGELOG.md`; CI builds the signed APK and
-publishes the GitHub Release.
+Maintainers tag `vX.Y.Z` on `main` after updating `CHANGELOG.md` and publish a GitHub Release; CI
+builds the signed APK and attaches it. See [docs/releasing.md](docs/releasing.md).
