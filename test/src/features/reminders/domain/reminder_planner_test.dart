@@ -130,6 +130,73 @@ void main() {
     expect(plan.first.fireAt, DateTime(2026, 7, 1, 8));
   });
 
+  group('snoozes', () {
+    // Due today, the 08:00 reminder already fired; snoozed until 10:00.
+    final dueToday = car(last: DateTime(2026, 6, 7, 12));
+    final tenOClock = DateTime(2026, 6, 10, 10);
+
+    test('adds a reminder at the snooze time', () {
+      final plan = planner.plan(
+        [dueToday],
+        now: later,
+        settings: settings,
+        snoozes: {'c1': tenOClock},
+      );
+
+      final snoozed = plan.first;
+      expect(snoozed.fireAt, tenOClock);
+      expect(snoozed.id, ReminderPlanner.snoozeId('c1'));
+      expect(snoozed.kind, ReminderKind.due);
+      expect(plan.map((r) => r.id).toSet(), hasLength(plan.length));
+    });
+
+    test('keeps the overdue count of the snooze day', () {
+      final plan = planner.plan(
+        [car(last: DateTime(2026, 6, 5, 12))],
+        now: later,
+        settings: settings,
+        snoozes: {'c1': tenOClock},
+      );
+
+      expect(plan.first.kind, ReminderKind.overdue);
+      expect(plan.first.daysOverdue, 2);
+    });
+
+    test('is dropped once the car has been started', () {
+      final plan = planner.plan(
+        [car(last: DateTime(2026, 6, 10, 9))],
+        now: later,
+        settings: settings,
+        snoozes: {'c1': tenOClock},
+      );
+
+      expect(plan.map((r) => r.fireAt), isNot(contains(tenOClock)));
+    });
+
+    test('ignores snoozes in the past and of other cars', () {
+      final plan = planner.plan(
+        [dueToday],
+        now: later,
+        settings: settings,
+        snoozes: {'c1': DateTime(2026, 6, 10, 8, 30), 'other': tenOClock},
+      );
+
+      expect(plan.map((r) => r.fireAt), isNot(contains(tenOClock)));
+      expect(plan.first.fireAt, DateTime(2026, 6, 11, 8));
+    });
+
+    test('is not planned when reminders are disabled', () {
+      final plan = planner.plan(
+        [dueToday],
+        now: later,
+        settings: const ReminderSettings(enabled: false),
+        snoozes: {'c1': tenOClock},
+      );
+
+      expect(plan, isEmpty);
+    });
+  });
+
   group('reminderId', () {
     test('is stable for the same car and day', () {
       expect(

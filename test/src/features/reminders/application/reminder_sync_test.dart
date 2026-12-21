@@ -11,6 +11,7 @@ import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
+import 'package:brisk/src/features/reminders/data/snooze_stores.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
 import 'package:brisk/src/features/settings/data/app_preferences_stores.dart';
@@ -36,7 +37,11 @@ void main() {
 
     setUp(() {
       scheduler = FakeReminderScheduler();
-      sync = ReminderSync(scheduler: scheduler, clock: FixedClock(now));
+      sync = ReminderSync(
+        scheduler: scheduler,
+        clock: FixedClock(now),
+        snoozes: InMemorySnoozeStore(),
+      );
     });
 
     test('applies the plan for the cars at the current time', () async {
@@ -58,10 +63,12 @@ void main() {
     late InMemoryCarRepository cars;
     late ProviderContainer container;
     late InMemoryReminderSettingsStore settingsStore;
+    late InMemorySnoozeStore snoozes;
 
     setUp(() async {
       scheduler = FakeReminderScheduler();
       settingsStore = InMemoryReminderSettingsStore();
+      snoozes = InMemorySnoozeStore();
       cars = InMemoryCarRepository(seed: [dueToday]);
       container = ProviderContainer(
         overrides: [
@@ -78,6 +85,7 @@ void main() {
           appPreferencesStoreProvider.overrideWithValue(
             InMemoryAppPreferencesStore(),
           ),
+          snoozeStoreProvider.overrideWithValue(snoozes),
         ],
       );
       addTearDown(container.dispose);
@@ -96,6 +104,17 @@ void main() {
       await pumpEventQueue();
 
       expect(scheduler.last!.first.fireAt, DateTime(2026, 6, 13, 8));
+    });
+
+    test('includes snoozed reminders', () async {
+      await snoozes.snooze('c1', now.add(const Duration(hours: 1)));
+      container.invalidate(reminderAutoSyncProvider);
+      await pumpEventQueue();
+
+      expect(
+        scheduler.last!.map((r) => r.fireAt),
+        contains(DateTime(2026, 6, 10, 8)),
+      );
     });
 
     test('re-applies the plan when the language changes', () async {
