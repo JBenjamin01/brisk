@@ -396,5 +396,37 @@
   "soundImportFailed": "That file could not be used.",
   "@soundImportFailed": {
     "description": "Shown when importing a custom sound failed."
+  },
+  "remindersAlarmMode": "Alarm mode",
+  "@remindersAlarmMode": {
+    "description": "Setting that makes due reminders ring like an alarm."
+  },
+  "remindersAlarmModeHint": "Rings until you handle it, even on silent",
+  "@remindersAlarmModeHint": {
+    "description": "Explains alarm mode."
+  },
+  "remindersAlarmSound": "Alarm sound",
+  "@remindersAlarmSound": {
+    "description": "Setting that picks the sound used in alarm mode."
+  },
+  "alarmBeeps": "Alarm clock",
+  "@alarmBeeps": {
+    "description": "Alarm sound option: pairs of beeps."
+  },
+  "alarmDigital": "Digital",
+  "@alarmDigital": {
+    "description": "Alarm sound option: fast digital beeps."
+  },
+  "alarmPhone": "Phone alarm",
+  "@alarmPhone": {
+    "description": "Alarm sound option: the phone's alarm sound."
+  },
+  "reminderAlarmChannelName": "Reminder alarms",
+  "@reminderAlarmChannelName": {
+    "description": "Name of the notification channel used in alarm mode."
+  },
+  "reminderAlarmChannelDescription": "Due reminders in alarm mode",
+  "@reminderAlarmChannelDescription": {
+    "description": "Description of the alarm notification channel."
   }
 }

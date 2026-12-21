@@ -133,5 +133,13 @@
   "soundPhone": "El del celular",
   "soundFromFiles": "Desde mis archivos…",
   "soundImportUnsupported": "Los sonidos propios necesitan Android 10 o superior.",
-  "soundImportFailed": "No se pudo usar ese archivo."
+  "soundImportFailed": "No se pudo usar ese archivo.",
+  "remindersAlarmMode": "Modo alarma",
+  "remindersAlarmModeHint": "Suena hasta que lo atiendas, aunque el celular esté en silencio",
+  "remindersAlarmSound": "Sonido de alarma",
+  "alarmBeeps": "Despertador",
+  "alarmDigital": "Digital",
+  "alarmPhone": "La alarma del celular",
+  "reminderAlarmChannelName": "Alarmas de recordatorio",
+  "reminderAlarmChannelDescription": "Recordatorios en modo alarma"
 }

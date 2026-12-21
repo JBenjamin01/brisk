@@ -135,6 +135,23 @@ class _Settings extends ConsumerWidget {
           subtitle: Text(soundLabel(l10n, settings)),
           onTap: () => unawaited(_pickSound(context, ref)),
         ),
+        SwitchListTile(
+          secondary: const Icon(Icons.alarm),
+          title: Text(l10n.remindersAlarmMode),
+          subtitle: Text(l10n.remindersAlarmModeHint),
+          value: settings.alarmMode,
+          onChanged: settings.enabled
+              ? (alarmMode) => unawaited(_setAlarmMode(context, ref, alarmMode))
+              : null,
+        ),
+        if (settings.alarmMode)
+          ListTile(
+            enabled: settings.enabled,
+            leading: const Icon(Icons.alarm_add_outlined),
+            title: Text(l10n.remindersAlarmSound),
+            subtitle: Text(alarmSoundLabel(l10n, settings)),
+            onTap: () => unawaited(_pickAlarmSound(context, ref)),
+          ),
         ListTile(
           enabled: settings.enabled,
           leading: const Icon(Icons.vibration),
@@ -147,7 +164,8 @@ class _Settings extends ConsumerWidget {
           leading: const Icon(Icons.notifications_active_outlined),
           title: Text(l10n.remindersPreview),
           subtitle: Text(l10n.remindersPreviewHint),
-          onTap: () => unawaited(_preview(ref, settings)),
+          onTap: () =>
+              unawaited(_preview(ref, settings, alarm: settings.alarmMode)),
         ),
         ListTile(
           enabled: settings.enabled,
@@ -204,25 +222,12 @@ class _Settings extends ConsumerWidget {
 
     final ReminderSettings next;
     if (picked == fromFiles) {
-      final messenger = ScaffoldMessenger.of(context);
-      try {
-        final imported = await ref
-            .read(soundImporterProvider)
-            .importNotificationSound();
-        if (imported == null) return;
-        next = settings.copyWith(
-          sound: ReminderSound.custom,
-          customSound: imported,
-        );
-      } on SoundImportUnsupported {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.soundImportUnsupported)),
-        );
-        return;
-      } on Exception {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.soundImportFailed)));
-        return;
-      }
+      final imported = await _import(context, ref, SoundKind.notification);
+      if (imported == null) return;
+      next = settings.copyWith(
+        sound: ReminderSound.custom,
+        customSound: imported,
+      );
     } else {
       next = settings.copyWith(sound: ReminderSound.values.byName(picked));
     }
@@ -250,9 +255,80 @@ class _Settings extends ConsumerWidget {
     await _preview(ref, next);
   }
 
-  Future<void> _preview(WidgetRef ref, ReminderSettings settings) async {
+  Future<void> _setAlarmMode(
+    BuildContext context,
+    WidgetRef ref,
+    bool alarmMode,
+  ) async {
+    final next = settings.copyWith(alarmMode: alarmMode);
+    await _update(context, ref, next);
+    // Lets the person hear what the alarm sounds like right away.
+    if (alarmMode) await _preview(ref, next, alarm: true);
+  }
+
+  Future<void> _pickAlarmSound(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    const fromFiles = 'fromFiles';
+    final picked = await showChoiceDialog<String>(
+      context,
+      title: l10n.remindersAlarmSound,
+      current: settings.effectiveAlarmSound.name,
+      options: {
+        for (final sound in AlarmSound.values)
+          if (sound != AlarmSound.custom || settings.customAlarm != null)
+            sound.name: alarmSoundLabel(
+              l10n,
+              settings.copyWith(alarmSound: sound),
+            ),
+        fromFiles: l10n.soundFromFiles,
+      },
+    );
+    if (picked == null || !context.mounted) return;
+
+    final ReminderSettings next;
+    if (picked == fromFiles) {
+      final imported = await _import(context, ref, SoundKind.alarm);
+      if (imported == null) return;
+      next = settings.copyWith(
+        alarmSound: AlarmSound.custom,
+        customAlarm: imported,
+      );
+    } else {
+      next = settings.copyWith(alarmSound: AlarmSound.values.byName(picked));
+    }
+    if (!context.mounted) return;
+    await _update(context, ref, next);
+    await _preview(ref, next, alarm: true);
+  }
+
+  /// Copies a sound the person picks from their files, explaining any
+  /// failure; `null` when nothing was imported.
+  Future<CustomSound?> _import(
+    BuildContext context,
+    WidgetRef ref,
+    SoundKind kind,
+  ) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(reminderSchedulerProvider).preview(settings);
+      return await ref.read(soundImporterProvider).importSound(kind);
+    } on SoundImportUnsupported {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.soundImportUnsupported)),
+      );
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.soundImportFailed)));
+    }
+    return null;
+  }
+
+  Future<void> _preview(
+    WidgetRef ref,
+    ReminderSettings settings, {
+    bool alarm = false,
+  }) async {
+    try {
+      await ref.read(reminderSchedulerProvider).preview(settings, alarm: alarm);
     } on Exception catch (error) {
       debugPrint('Reminder preview failed: $error');
     }
@@ -293,4 +369,13 @@ String soundLabel(AppLocalizations l10n, ReminderSettings settings) =>
       ReminderSound.bell => l10n.soundBell,
       ReminderSound.phone => l10n.soundPhone,
       ReminderSound.custom => settings.customSound!.name,
+    };
+
+/// Name of the alarm sound [settings] play, in the current language.
+String alarmSoundLabel(AppLocalizations l10n, ReminderSettings settings) =>
+    switch (settings.effectiveAlarmSound) {
+      AlarmSound.beeps => l10n.alarmBeeps,
+      AlarmSound.digital => l10n.alarmDigital,
+      AlarmSound.phone => l10n.alarmPhone,
+      AlarmSound.custom => settings.customAlarm!.name,
     };

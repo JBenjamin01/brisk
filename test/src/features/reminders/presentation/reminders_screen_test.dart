@@ -132,6 +132,7 @@ void main() {
       final settings = container.read(reminderSettingsProvider).value!;
       expect(settings.sound, ReminderSound.custom);
       expect(settings.customSound?.name, 'Bocina');
+      expect(importer.lastKind, SoundKind.notification);
       expect(find.text('Bocina'), findsOneWidget);
     });
 
@@ -164,6 +165,87 @@ void main() {
     });
   });
 
+  group('alarm mode', () {
+    Finder alarmSwitch() => find.widgetWithText(SwitchListTile, 'Modo alarma');
+
+    Future<void> turnOn(WidgetTester tester) async {
+      await tester.scrollUntilVisible(alarmSwitch(), 100);
+      await tester.tap(alarmSwitch());
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is off by default and hides the alarm sound', (tester) async {
+      await pump(tester);
+      await tester.scrollUntilVisible(alarmSwitch(), 100);
+
+      expect(tester.widget<SwitchListTile>(alarmSwitch()).value, isFalse);
+      expect(find.text('Sonido de alarma'), findsNothing);
+    });
+
+    testWidgets('turning it on saves it and rings a sample alarm', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      final scheduler =
+          container.read(reminderSchedulerProvider) as FakeReminderScheduler;
+
+      await turnOn(tester);
+
+      expect(container.read(reminderSettingsProvider).value?.alarmMode, isTrue);
+      expect(scheduler.previews, 1);
+      expect(scheduler.lastPreviewAlarm, isTrue);
+      expect(find.text('Despertador'), findsOneWidget);
+    });
+
+    testWidgets('picking an alarm sound saves it', (tester) async {
+      final container = await pump(tester);
+      await turnOn(tester);
+
+      await tester.tap(find.text('Sonido de alarma'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Digital'));
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(reminderSettingsProvider).value?.alarmSound,
+        AlarmSound.digital,
+      );
+    });
+
+    testWidgets('imports an alarm from the files', (tester) async {
+      importer.result = const CustomSound(uri: 'content://m/2', name: 'Sirena');
+      final container = await pump(tester);
+      await turnOn(tester);
+
+      await tester.tap(find.text('Sonido de alarma'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Desde mis archivos…'));
+      await tester.pumpAndSettle();
+
+      final settings = container.read(reminderSettingsProvider).value!;
+      expect(importer.lastKind, SoundKind.alarm);
+      expect(settings.alarmSound, AlarmSound.custom);
+      expect(settings.customAlarm?.name, 'Sirena');
+      expect(settings.customSound, isNull);
+    });
+
+    testWidgets('"Try a reminder" rings as an alarm while it is on', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      final scheduler =
+          container.read(reminderSchedulerProvider) as FakeReminderScheduler;
+      await turnOn(tester);
+
+      await tester.scrollUntilVisible(find.text('Probar aviso'), 100);
+      await tester.tap(find.text('Probar aviso'));
+      await tester.pump();
+
+      expect(scheduler.previews, 2);
+      expect(scheduler.lastPreviewAlarm, isTrue);
+    });
+  });
+
   testWidgets('"Try a reminder" shows a sample', (tester) async {
     final container = await pump(tester);
     final scheduler =
@@ -179,6 +261,9 @@ void main() {
   testWidgets('asks for exact alarms from the "Allow" button', (tester) async {
     await pump(tester);
 
+    await tester.scrollUntilVisible(find.text('Permitir'), 100);
+    await tester.ensureVisible(find.text('Permitir'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Permitir'));
     await tester.pump();
 
