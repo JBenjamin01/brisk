@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "appTitle": "Brisk",
+  "@appTitle": { "description": "Application name." },
+
+  "urgencyNeverStarted": "Never started",
+  "@urgencyNeverStarted": { "description": "Status of a car that has no recorded start." },
+  "urgencyDueToday": "Due today",
+  "@urgencyDueToday": { "description": "Status of a car that must be started today." },
+  "urgencyDaysLeft": "{count, plural, =1{Due tomorrow} other{Due in {count} days}}",
+  "@urgencyDaysLeft": {
+    "description": "Status of a car whose next start is in the future.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "urgencyOverdue": "{count, plural, =1{1 day overdue} other{{count} days overdue}}",
+  "@urgencyOverdue": {
+    "description": "Status of a car past its due day.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "actionStartedNow": "I started it",
+  "@actionStartedNow": { "description": "Primary button that records a start right now." }
+}
