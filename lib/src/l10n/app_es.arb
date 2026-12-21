@@ -109,5 +109,9 @@
   "settingsThemeSystem": "Igual que el celular",
   "settingsThemeLight": "Claro",
   "settingsThemeDark": "Oscuro",
-  "reminderActionSnooze": "Recordar en 1 hora"
+  "reminderActionSnooze": "Recordar en 1 hora",
+  "remindersDayBefore": "Avisar también un día antes",
+  "remindersDayBeforeHint": "Para que puedas organizarte",
+  "reminderUpcomingTitle": "Mañana toca prender {car}",
+  "reminderUpcomingBody": "Un aviso para que lo tengas en cuenta."
 }

@@ -11,6 +11,7 @@ final class SharedPreferencesReminderSettingsStore
   static const _enabledKey = 'reminders.enabled';
   static const _hourKey = 'reminders.hour';
   static const _minuteKey = 'reminders.minute';
+  static const _dayBeforeKey = 'reminders.dayBefore';
 
   final SharedPreferencesAsync _prefs;
 
@@ -30,6 +31,7 @@ final class SharedPreferencesReminderSettingsStore
       enabled: await _prefs.getBool(_enabledKey) ?? defaults.enabled,
       hour: validTime ? hour : defaults.hour,
       minute: validTime ? minute : defaults.minute,
+      dayBefore: await _prefs.getBool(_dayBeforeKey) ?? defaults.dayBefore,
     );
   }
 
@@ -38,6 +40,7 @@ final class SharedPreferencesReminderSettingsStore
     await _prefs.setBool(_enabledKey, settings.enabled);
     await _prefs.setInt(_hourKey, settings.hour);
     await _prefs.setInt(_minuteKey, settings.minute);
+    await _prefs.setBool(_dayBeforeKey, settings.dayBefore);
   }
 }
 

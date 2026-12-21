@@ -19,7 +19,12 @@ void main() {
   });
 
   test('round-trips saved settings', () async {
-    const settings = ReminderSettings(enabled: false, hour: 21, minute: 45);
+    const settings = ReminderSettings(
+      enabled: false,
+      hour: 21,
+      minute: 45,
+      dayBefore: true,
+    );
     await SharedPreferencesReminderSettingsStore().save(settings);
 
     expect(await SharedPreferencesReminderSettingsStore().load(), settings);

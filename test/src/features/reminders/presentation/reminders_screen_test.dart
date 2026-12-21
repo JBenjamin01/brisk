@@ -24,7 +24,7 @@ void main() {
     await pump(tester);
 
     expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile).first).value,
       isTrue,
     );
     expect(find.text('8:00'), findsOneWidget);
@@ -37,11 +37,28 @@ void main() {
   testWidgets('turning reminders off is saved', (tester) async {
     final container = await pump(tester);
 
-    await tester.tap(find.byType(SwitchListTile));
+    await tester.tap(find.byType(SwitchListTile).first);
     await tester.pumpAndSettle();
 
     expect(container.read(reminderSettingsProvider).value?.enabled, isFalse);
   });
+
+  testWidgets(
+    'the day-before reminder is off by default and can be turned on',
+    (tester) async {
+      final container = await pump(tester);
+      final dayBefore = find.widgetWithText(
+        SwitchListTile,
+        'Avisar también un día antes',
+      );
+      expect(tester.widget<SwitchListTile>(dayBefore).value, isFalse);
+
+      await tester.tap(dayBefore);
+      await tester.pumpAndSettle();
+
+      expect(container.read(reminderSettingsProvider).value?.dayBefore, isTrue);
+    },
+  );
 
   testWidgets('asks for exact alarms from the "Allow" button', (tester) async {
     await pump(tester);

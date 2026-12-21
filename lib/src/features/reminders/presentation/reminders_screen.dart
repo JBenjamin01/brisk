@@ -113,6 +113,19 @@ class _Settings extends ConsumerWidget {
           ),
           onTap: () => _pickTime(context, ref, time),
         ),
+        SwitchListTile(
+          secondary: const Icon(Icons.event_outlined),
+          title: Text(l10n.remindersDayBefore),
+          subtitle: Text(l10n.remindersDayBeforeHint),
+          value: settings.dayBefore,
+          onChanged: settings.enabled
+              ? (dayBefore) => _update(
+                  context,
+                  ref,
+                  settings.copyWith(dayBefore: dayBefore),
+                )
+              : null,
+        ),
         ListTile(
           enabled: settings.enabled,
           leading: const Icon(Icons.alarm_on_outlined),

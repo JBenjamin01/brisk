@@ -130,6 +130,66 @@ void main() {
     expect(plan.first.fireAt, DateTime(2026, 7, 1, 8));
   });
 
+  group('day before', () {
+    const withDayBefore = ReminderSettings(dayBefore: true);
+
+    test('adds a heads-up the day before the due day', () {
+      // Due on Friday 12 June.
+      final plan = planner.plan(
+        [car(last: DateTime(2026, 6, 9, 18))],
+        now: morning,
+        settings: withDayBefore,
+      );
+
+      expect(plan.first.fireAt, DateTime(2026, 6, 11, 8));
+      expect(plan.first.kind, ReminderKind.upcoming);
+      expect(plan[1].fireAt, DateTime(2026, 6, 12, 8));
+      expect(plan[1].kind, ReminderKind.due);
+      expect(plan.map((r) => r.id).toSet(), hasLength(plan.length));
+    });
+
+    test('a car due tomorrow gets the heads-up today', () {
+      final plan = planner.plan(
+        [car(last: DateTime(2026, 6, 8, 18))],
+        now: morning,
+        settings: withDayBefore,
+      );
+
+      expect(plan.first.fireAt, DateTime(2026, 6, 10, 8));
+      expect(plan.first.kind, ReminderKind.upcoming);
+    });
+
+    test('is skipped once its time has passed', () {
+      final plan = planner.plan(
+        [car(last: DateTime(2026, 6, 8, 18))],
+        now: later,
+        settings: withDayBefore,
+      );
+
+      expect(plan.map((r) => r.kind), isNot(contains(ReminderKind.upcoming)));
+    });
+
+    test('not for cars that are due or overdue', () {
+      final plan = planner.plan(
+        [car(last: DateTime(2026, 6, 7, 12)), car(id: 'c2')],
+        now: morning,
+        settings: withDayBefore,
+      );
+
+      expect(plan.map((r) => r.kind), isNot(contains(ReminderKind.upcoming)));
+    });
+
+    test('is off by default', () {
+      final plan = planner.plan(
+        [car(last: DateTime(2026, 6, 9, 18))],
+        now: morning,
+        settings: settings,
+      );
+
+      expect(plan.map((r) => r.kind), isNot(contains(ReminderKind.upcoming)));
+    });
+  });
+
   group('snoozes', () {
     // Due today, the 08:00 reminder already fired; snoozed until 10:00.
     final dueToday = car(last: DateTime(2026, 6, 7, 12));
