@@ -1,0 +1,98 @@
+import 'dart:ui';
+
+import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
+import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
+import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
+import 'package:brisk/src/l10n/l10n.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+/// [ReminderScheduler] backed by Android scheduled notifications.
+///
+/// Uses exact alarms when the user allowed them and inexact ones otherwise
+/// (they may arrive a few minutes late).
+final class LocalNotificationScheduler implements ReminderScheduler {
+  new(this._platform, {AppLocalizations Function()? strings})
+    : _strings =
+          strings ??
+          (() => localizationsFor(PlatformDispatcher.instance.locale));
+
+  static const channelId = 'reminders';
+
+  final NotificationsPlatform _platform;
+  final AppLocalizations Function() _strings;
+
+  @override
+  Future<void> apply(List<PlannedReminder> plan) async {
+    await _platform.ready();
+    final plugin = _platform.plugin;
+    final l10n = _strings();
+
+    final wanted = {for (final reminder in plan) reminder.id};
+    for (final pending in await plugin.pendingNotificationRequests()) {
+      if (!wanted.contains(pending.id)) await plugin.cancel(id: pending.id);
+    }
+
+    final exact =
+        await _platform.android?.canScheduleExactNotifications() ?? false;
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        channelId,
+        l10n.reminderChannelName,
+        channelDescription: l10n.reminderChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+      ),
+    );
+
+    for (final reminder in plan) {
+      final overdue = reminder.kind == ReminderKind.overdue;
+      await plugin.zonedSchedule(
+        id: reminder.id,
+        scheduledDate: tz.TZDateTime.from(reminder.fireAt, tz.local),
+        notificationDetails: details,
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        title: overdue
+            ? l10n.reminderOverdueTitle(reminder.carName)
+            : l10n.reminderDueTitle(reminder.carName),
+        body: overdue
+            ? l10n.reminderOverdueBody(reminder.daysOverdue)
+            : l10n.reminderDueBody,
+        payload: reminder.carId,
+      );
+    }
+  }
+}
+
+/// [NotificationPermissions] for Android, remembering whether we asked.
+final class AndroidNotificationPermissions implements NotificationPermissions {
+  new(this._platform, [SharedPreferencesAsync? preferences])
+    : _prefs = preferences ?? SharedPreferencesAsync();
+
+  static const _askedKey = 'reminders.permissionAsked';
+
+  final NotificationsPlatform _platform;
+  final SharedPreferencesAsync _prefs;
+
+  @override
+  Future<bool> shouldAsk() async {
+    if (await _prefs.getBool(_askedKey) ?? false) return false;
+    await _platform.ready();
+    final enabled = await _platform.android?.areNotificationsEnabled();
+    return enabled == false;
+  }
+
+  @override
+  Future<void> request() async {
+    await _prefs.setBool(_askedKey, true);
+    await _platform.ready();
+    await _platform.android?.requestNotificationsPermission();
+  }
+
+  @override
+  Future<void> dismiss() => _prefs.setBool(_askedKey, true);
+}

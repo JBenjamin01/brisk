@@ -37,6 +37,9 @@ final class InMemoryCarRepository implements CarRepository {
       _watch(() => List.unmodifiable(_cars.values));
 
   @override
+  Future<List<Car>> fetchCars() async => List.unmodifiable(_cars.values);
+
+  @override
   Stream<List<StartRecord>> watchHistory(String carId, {int limit = 15}) =>
       _watch(
         () => List.unmodifiable(

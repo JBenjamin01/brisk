@@ -6,9 +6,12 @@ import 'package:brisk/src/features/household/data/household_providers.dart';
 import 'package:brisk/src/features/household/data/in_memory_household_repository.dart';
 import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
+import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'helpers/fake_reminders.dart';
 
 void main() {
   late InMemoryCarRepository cars;
@@ -39,6 +42,10 @@ void main() {
                 InMemoryHouseholdRepository(uid: 'uid-me', backend: backend),
           ),
           carRepositoryProvider.overrideWithValue(cars),
+          reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
+          notificationPermissionsProvider.overrideWithValue(
+            FakeNotificationPermissions(),
+          ),
         ],
         child: const BriskApp(locale: Locale('es')),
       ),

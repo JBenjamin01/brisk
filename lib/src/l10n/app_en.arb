@@ -218,5 +218,36 @@
     }
   },
   "leaveHouseholdBody": "You'll stop seeing its cars on this phone. To come back you'll need an invitation code.",
-  "actionLeave": "Leave"
+  "actionLeave": "Leave",
+  "reminderChannelName": "Reminders",
+  "reminderChannelDescription": "Alerts when a car needs to be started",
+  "reminderDueTitle": "Time to start {car}",
+  "@reminderDueTitle": {
+    "placeholders": {
+      "car": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDueBody": "It's due today. Tap \"I started it\" once you do.",
+  "reminderOverdueTitle": "{car} still needs starting",
+  "@reminderOverdueTitle": {
+    "placeholders": {
+      "car": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOverdueBody": "{days, plural, =1{It's 1 day late.} other{It's {days} days late.}}",
+  "@reminderOverdueBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderPermissionTitle": "Turn on reminders?",
+  "reminderPermissionBody": "Brisk will notify you on the day each car needs starting, even if you don't open the app.",
+  "actionNotNow": "Not now",
+  "actionTurnOn": "Turn on"
 }

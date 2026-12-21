@@ -30,6 +30,12 @@ final class FirestoreCarRepository implements CarRepository {
   );
 
   @override
+  Future<List<Car>> fetchCars() async {
+    final snap = await _guard(_cars.get());
+    return [for (final doc in snap.docs) _carFrom(doc.id, doc.data())];
+  }
+
+  @override
   Stream<List<StartRecord>> watchHistory(String carId, {int limit = 15}) =>
       _starts(carId)
           .orderBy('startedAt', descending: true)

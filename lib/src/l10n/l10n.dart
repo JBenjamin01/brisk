@@ -10,3 +10,14 @@ extension AppLocalizationsX on BuildContext {
 /// Supported locales in fallback order: Spanish is the default for any
 /// unsupported device language.
 const briskLocales = [Locale('es'), Locale('en')];
+
+/// Strings for [locale] outside the widget tree (notifications, background
+/// work), falling back to Spanish like the app does.
+AppLocalizations localizationsFor(Locale locale) {
+  final supported = briskLocales.any(
+    (l) => l.languageCode == locale.languageCode,
+  );
+  return lookupAppLocalizations(
+    supported ? Locale(locale.languageCode) : briskLocales.first,
+  );
+}

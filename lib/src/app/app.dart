@@ -5,6 +5,7 @@ import 'package:brisk/src/app/theme.dart';
 import 'package:brisk/src/core/firebase/firebase_providers.dart';
 import 'package:brisk/src/features/household/application/current_household.dart';
 import 'package:brisk/src/features/household/application/session_controller.dart';
+import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +43,9 @@ class BriskApp extends ConsumerWidget {
         unawaited(ref.read(sessionProvider.notifier).clear());
       }
     });
+
+    // Keeps scheduled reminders in step with the cars while the app runs.
+    ref.listen(reminderAutoSyncProvider, (_, _) {});
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,

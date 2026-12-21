@@ -27,6 +27,7 @@ void main() {
 
     final cars = await repo.watchCars().first;
     expect(cars.single.name, 'Gray pickup');
+    expect((await repo.fetchCars()).single.id, car.id);
   });
 
   test('validates input before writing', () {
