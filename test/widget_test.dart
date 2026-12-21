@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:brisk/src/app/app.dart';
+import 'package:brisk/src/app/splash.dart';
 import 'package:brisk/src/core/firebase/firebase_providers.dart';
 import 'package:brisk/src/features/cars/data/car_repository_provider.dart';
 import 'package:brisk/src/features/cars/data/in_memory_car_repository.dart';
@@ -30,6 +33,7 @@ void main() {
   Future<void> boot(
     WidgetTester tester, {
     Future<String> Function()? signIn,
+    bool settle = true,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -54,7 +58,7 @@ void main() {
         child: const BriskApp(locale: Locale('es')),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
   }
 
   testWidgets('a new device lands on onboarding', (tester) async {
@@ -171,6 +175,20 @@ void main() {
 
     expect(find.text('Todavía no hay autos'), findsOneWidget);
     expect((await store.load()).householdId, household.id);
+  });
+
+  testWidgets('shows the splash while signing in', (tester) async {
+    final signIn = Completer<String>();
+    await boot(tester, signIn: () => signIn.future, settle: false);
+    await tester.pump();
+
+    expect(find.byType(BriskSplash), findsOneWidget);
+
+    signIn.complete('uid-me');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BriskSplash), findsNothing);
+    expect(find.text('Bienvenido a Brisk'), findsOneWidget);
   });
 
   testWidgets('a failed sign-in can be retried', (tester) async {
