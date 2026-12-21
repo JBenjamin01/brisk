@@ -1,7 +1,29 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Release signing. Locally the values come from android/key.properties (see
+// docs/releasing.md); in CI from BRISK_* environment variables set by the
+// release workflow. Neither file nor variables are ever committed.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) FileInputStream(file).use { load(it) }
+}
+
+fun signingValue(property: String, environment: String): String? =
+    keystoreProperties.getProperty(property) ?: System.getenv(environment)
+
+val releaseStoreFile = signingValue("storeFile", "BRISK_KEYSTORE_PATH")
+
+// The release workflow sets this so a missing key fails the build instead of
+// publishing a debug-signed APK that cannot update an installed release.
+if (releaseStoreFile == null && System.getenv("BRISK_REQUIRE_RELEASE_SIGNING") == "true") {
+    throw GradleException("Release signing is required but no keystore is configured.")
 }
 
 android {
@@ -31,11 +53,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "BRISK_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "BRISK_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "BRISK_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without a keystore (contributors, forks) release builds fall back
+            // to the debug key so `flutter run --release` keeps working.
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }
