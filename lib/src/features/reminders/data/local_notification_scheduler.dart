@@ -1,9 +1,11 @@
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:brisk/src/features/reminders/data/notification_actions.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
 import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
+import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,19 +15,55 @@ import 'package:timezone/timezone.dart' as tz;
 ///
 /// Uses exact alarms when the user allowed them and inexact ones otherwise
 /// (they may arrive a few minutes late).
+///
+/// Android fixes a channel's vibration when the channel is created, so each
+/// vibration choice gets its own channel and the unused ones are deleted.
 final class LocalNotificationScheduler implements ReminderScheduler {
   new(this._platform, {AppLocalizations Function()? strings})
     : _strings =
           strings ??
           (() => localizationsFor(PlatformDispatcher.instance.locale));
 
+  /// Channel of the default settings. Kept from the first version so the
+  /// choices people made for it in the system settings survive.
   static const channelId = 'reminders';
+
+  /// Id of the sample reminder shown by [preview]. Planned ids are hashes, a
+  /// clash is practically impossible and would only replace the sample.
+  static const previewId = 0x7ffffffe;
 
   final NotificationsPlatform _platform;
   final AppLocalizations Function() _strings;
 
+  /// Notification channel for [settings].
+  static String channelFor(ReminderSettings settings) =>
+      settings.vibration == ReminderVibration.system
+      ? channelId
+      : '$channelId.vibration.${settings.vibration.name}';
+
+  /// Vibration in milliseconds: wait, vibrate, wait, vibrate...
+  static Int64List? vibrationPattern(ReminderVibration vibration) =>
+      switch (vibration) {
+        ReminderVibration.system || ReminderVibration.off => null,
+        ReminderVibration.short => Int64List.fromList([0, 250]),
+        ReminderVibration.long => Int64List.fromList([0, 1200]),
+        ReminderVibration.insistent => Int64List.fromList([
+          0,
+          600,
+          300,
+          600,
+          300,
+          600,
+          300,
+          600,
+        ]),
+      };
+
   @override
-  Future<void> apply(List<PlannedReminder> plan) async {
+  Future<void> apply(
+    List<PlannedReminder> plan,
+    ReminderSettings settings,
+  ) async {
     await _platform.ready();
     final plugin = _platform.plugin;
     final l10n = _strings();
@@ -37,33 +75,9 @@ final class LocalNotificationScheduler implements ReminderScheduler {
 
     final exact =
         await _platform.android?.canScheduleExactNotifications() ?? false;
-    NotificationDetails details({required bool snooze}) => NotificationDetails(
-      android: AndroidNotificationDetails(
-        channelId,
-        l10n.reminderChannelName,
-        channelDescription: l10n.reminderChannelDescription,
-        importance: Importance.high,
-        priority: Priority.high,
-        category: AndroidNotificationCategory.reminder,
-        icon: 'ic_stat_brisk',
-        // Brand orange (BriskTheme.seed) tints the small icon and header.
-        color: const Color(0xFFE4572E),
-        actions: [
-          AndroidNotificationAction(
-            NotificationActions.started,
-            l10n.actionStartedNow,
-          ),
-          if (snooze)
-            AndroidNotificationAction(
-              NotificationActions.snooze,
-              l10n.reminderActionSnooze,
-            ),
-        ],
-      ),
-    );
-    final pending = details(snooze: true);
+    final pending = _details(l10n, settings, snooze: true);
     // A heads-up for tomorrow has nothing to snooze: the car is not due yet.
-    final upcoming = details(snooze: false);
+    final upcoming = _details(l10n, settings);
 
     for (final reminder in plan) {
       final (title, body) = switch (reminder.kind) {
@@ -93,6 +107,68 @@ final class LocalNotificationScheduler implements ReminderScheduler {
         body: body,
         payload: reminder.carId,
       );
+    }
+    await _deleteOtherChannels(keep: channelFor(settings));
+  }
+
+  @override
+  Future<void> preview(ReminderSettings settings) async {
+    await _platform.ready();
+    final l10n = _strings();
+    await _platform.plugin.show(
+      id: previewId,
+      title: l10n.reminderPreviewTitle,
+      body: l10n.reminderPreviewBody,
+      notificationDetails: _details(l10n, settings, buttons: false),
+    );
+    await _deleteOtherChannels(keep: channelFor(settings));
+  }
+
+  NotificationDetails _details(
+    AppLocalizations l10n,
+    ReminderSettings settings, {
+    bool buttons = true,
+    bool snooze = false,
+  }) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      channelFor(settings),
+      l10n.reminderChannelName,
+      channelDescription: l10n.reminderChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.reminder,
+      icon: 'ic_stat_brisk',
+      // Brand orange (BriskTheme.seed) tints the small icon and header.
+      color: const Color(0xFFE4572E),
+      enableVibration: settings.vibration != ReminderVibration.off,
+      vibrationPattern: vibrationPattern(settings.vibration),
+      actions: [
+        if (buttons)
+          AndroidNotificationAction(
+            NotificationActions.started,
+            l10n.actionStartedNow,
+          ),
+        if (buttons && snooze)
+          AndroidNotificationAction(
+            NotificationActions.snooze,
+            l10n.reminderActionSnooze,
+          ),
+      ],
+    ),
+  );
+
+  /// Removes reminder channels of earlier choices, so the system settings
+  /// only list the one in use.
+  Future<void> _deleteOtherChannels({required String keep}) async {
+    final android = _platform.android;
+    if (android == null) return;
+    final channels = await android.getNotificationChannels() ?? const [];
+    for (final channel in channels) {
+      final ours =
+          channel.id == channelId || channel.id.startsWith('$channelId.');
+      if (ours && channel.id != keep) {
+        await android.deleteNotificationChannel(channelId: channel.id);
+      }
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:brisk/src/app/widgets/choice_dialog.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 import 'package:brisk/src/l10n/l10n.dart';
@@ -128,6 +129,20 @@ class _Settings extends ConsumerWidget {
         ),
         ListTile(
           enabled: settings.enabled,
+          leading: const Icon(Icons.vibration),
+          title: Text(l10n.remindersVibration),
+          subtitle: Text(vibrationLabel(l10n, settings.vibration)),
+          onTap: () => unawaited(_pickVibration(context, ref)),
+        ),
+        ListTile(
+          enabled: settings.enabled,
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: Text(l10n.remindersPreview),
+          subtitle: Text(l10n.remindersPreviewHint),
+          onTap: () => unawaited(_preview(ref, settings)),
+        ),
+        ListTile(
+          enabled: settings.enabled,
           leading: const Icon(Icons.alarm_on_outlined),
           title: Text(l10n.remindersExactTitle),
           subtitle: Text(
@@ -162,6 +177,32 @@ class _Settings extends ConsumerWidget {
     );
   }
 
+  Future<void> _pickVibration(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final picked = await showChoiceDialog(
+      context,
+      title: l10n.remindersVibration,
+      current: settings.vibration,
+      options: {
+        for (final vibration in ReminderVibration.values)
+          vibration: vibrationLabel(l10n, vibration),
+      },
+    );
+    if (picked == null || !context.mounted) return;
+    final next = settings.copyWith(vibration: picked);
+    await _update(context, ref, next);
+    // Lets the person feel the new vibration right away.
+    await _preview(ref, next);
+  }
+
+  Future<void> _preview(WidgetRef ref, ReminderSettings settings) async {
+    try {
+      await ref.read(reminderSchedulerProvider).preview(settings);
+    } on Exception catch (error) {
+      debugPrint('Reminder preview failed: $error');
+    }
+  }
+
   Future<void> _update(
     BuildContext context,
     WidgetRef ref,
@@ -176,3 +217,13 @@ class _Settings extends ConsumerWidget {
     }
   }
 }
+
+/// Name of [vibration] in the current language.
+String vibrationLabel(AppLocalizations l10n, ReminderVibration vibration) =>
+    switch (vibration) {
+      ReminderVibration.system => l10n.vibrationSystem,
+      ReminderVibration.short => l10n.vibrationShort,
+      ReminderVibration.long => l10n.vibrationLong,
+      ReminderVibration.insistent => l10n.vibrationInsistent,
+      ReminderVibration.off => l10n.vibrationOff,
+    };

@@ -1,5 +1,15 @@
 import 'package:meta/meta.dart';
 
+/// How reminder notifications vibrate.
+enum ReminderVibration {
+  /// The phone's default vibration for notifications.
+  system,
+  short,
+  long,
+  insistent,
+  off,
+}
+
 /// Per-device reminder preferences.
 @immutable
 final class ReminderSettings {
@@ -8,6 +18,7 @@ final class ReminderSettings {
     this.hour = 8,
     this.minute = 0,
     this.dayBefore = false,
+    this.vibration = ReminderVibration.system,
   }) : assert(hour >= 0 && hour < 24, 'hour must be 0..23'),
        assert(minute >= 0 && minute < 60, 'minute must be 0..59');
 
@@ -22,6 +33,8 @@ final class ReminderSettings {
   /// Also remind the day before a car is due.
   final bool dayBefore;
 
+  final ReminderVibration vibration;
+
   /// [day] at the reminder time.
   DateTime on(DateTime day) =>
       DateTime(day.year, day.month, day.day, hour, minute);
@@ -31,11 +44,13 @@ final class ReminderSettings {
     int? hour,
     int? minute,
     bool? dayBefore,
+    ReminderVibration? vibration,
   }) => ReminderSettings(
     enabled: enabled ?? this.enabled,
     hour: hour ?? this.hour,
     minute: minute ?? this.minute,
     dayBefore: dayBefore ?? this.dayBefore,
+    vibration: vibration ?? this.vibration,
   );
 
   @override
@@ -44,8 +59,9 @@ final class ReminderSettings {
       other.enabled == enabled &&
       other.hour == hour &&
       other.minute == minute &&
-      other.dayBefore == dayBefore;
+      other.dayBefore == dayBefore &&
+      other.vibration == vibration;
 
   @override
-  int get hashCode => Object.hash(enabled, hour, minute, dayBefore);
+  int get hashCode => Object.hash(enabled, hour, minute, dayBefore, vibration);
 }

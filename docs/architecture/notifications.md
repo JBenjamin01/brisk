@@ -81,12 +81,21 @@ The **Reminders** screen, reached from the bell icon on the home screen:
 - switch reminders on or off
 - pick the reminder time
 - also remind the day before a car is due
+- pick the vibration (phone default, short, long, insistent, none) and try a sample reminder
 - allow on-time reminders: opens the system page for exact alarms
 - open the notification settings when Brisk notifications are blocked
 
 Settings are stored in shared preferences (`reminders.enabled`, `reminders.hour`, `reminders.minute`,
-`reminders.dayBefore`)
+`reminders.dayBefore`, `reminders.vibration`)
 and read by both the app and the background task. Changing them re-applies the plan immediately.
+
+### Notification channels
+
+Android fixes a channel's vibration (and sound) when the channel is created; an app cannot change it
+afterwards. Each choice therefore gets its own channel: `reminders` for the phone default (the original
+channel, so system-level tweaks people made to it survive) and `reminders.vibration.<name>` otherwise.
+Applying the plan schedules every reminder on the channel of the current settings and deletes Brisk's
+other reminder channels, so the system settings only list the one in use.
 
 ## Known limitations
 

@@ -1,4 +1,5 @@
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
+import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 import 'package:brisk/src/features/reminders/presentation/reminders_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,6 +60,39 @@ void main() {
       expect(container.read(reminderSettingsProvider).value?.dayBefore, isTrue);
     },
   );
+
+  testWidgets('picking a vibration saves it and shows a sample', (
+    tester,
+  ) async {
+    final container = await pump(tester);
+    final scheduler =
+        container.read(reminderSchedulerProvider) as FakeReminderScheduler;
+    expect(find.text('La del celular'), findsOneWidget);
+
+    await tester.tap(find.text('Vibración'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Insistente'));
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(reminderSettingsProvider).value?.vibration,
+      ReminderVibration.insistent,
+    );
+    expect(find.text('Insistente'), findsOneWidget);
+    expect(scheduler.previews, 1);
+  });
+
+  testWidgets('"Try a reminder" shows a sample', (tester) async {
+    final container = await pump(tester);
+    final scheduler =
+        container.read(reminderSchedulerProvider) as FakeReminderScheduler;
+
+    await tester.scrollUntilVisible(find.text('Probar aviso'), 100);
+    await tester.tap(find.text('Probar aviso'));
+    await tester.pump();
+
+    expect(scheduler.previews, 1);
+  });
 
   testWidgets('asks for exact alarms from the "Allow" button', (tester) async {
     await pump(tester);

@@ -1,10 +1,16 @@
 import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
+import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 
 /// Makes the device's scheduled notifications match a plan.
 abstract interface class ReminderScheduler {
   /// Schedules every reminder in [plan] and cancels any other pending one.
   /// Applying the same plan twice has no further effect.
-  Future<void> apply(List<PlannedReminder> plan);
+  ///
+  /// [settings] decide how the notifications feel (vibration).
+  Future<void> apply(List<PlannedReminder> plan, ReminderSettings settings);
+
+  /// Shows a sample reminder right away, as [settings] would make it feel.
+  Future<void> preview(ReminderSettings settings);
 }
 
 /// What the device currently lets Brisk do.
