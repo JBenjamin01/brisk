@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:brisk/src/app/widgets/choice_dialog.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
+import 'package:brisk/src/features/reminders/domain/sound_importer.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -129,6 +130,13 @@ class _Settings extends ConsumerWidget {
         ),
         ListTile(
           enabled: settings.enabled,
+          leading: const Icon(Icons.music_note_outlined),
+          title: Text(l10n.remindersSound),
+          subtitle: Text(soundLabel(l10n, settings)),
+          onTap: () => unawaited(_pickSound(context, ref)),
+        ),
+        ListTile(
+          enabled: settings.enabled,
           leading: const Icon(Icons.vibration),
           title: Text(l10n.remindersVibration),
           subtitle: Text(vibrationLabel(l10n, settings.vibration)),
@@ -175,6 +183,53 @@ class _Settings extends ConsumerWidget {
       ref,
       settings.copyWith(hour: picked.hour, minute: picked.minute),
     );
+  }
+
+  Future<void> _pickSound(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    const fromFiles = 'fromFiles';
+    final custom = settings.customSound;
+    final picked = await showChoiceDialog<String>(
+      context,
+      title: l10n.remindersSound,
+      current: settings.effectiveSound.name,
+      options: {
+        for (final sound in ReminderSound.values)
+          if (sound != ReminderSound.custom || custom != null)
+            sound.name: soundLabel(l10n, settings.copyWith(sound: sound)),
+        fromFiles: l10n.soundFromFiles,
+      },
+    );
+    if (picked == null || !context.mounted) return;
+
+    final ReminderSettings next;
+    if (picked == fromFiles) {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        final imported = await ref
+            .read(soundImporterProvider)
+            .importNotificationSound();
+        if (imported == null) return;
+        next = settings.copyWith(
+          sound: ReminderSound.custom,
+          customSound: imported,
+        );
+      } on SoundImportUnsupported {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.soundImportUnsupported)),
+        );
+        return;
+      } on Exception {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.soundImportFailed)));
+        return;
+      }
+    } else {
+      next = settings.copyWith(sound: ReminderSound.values.byName(picked));
+    }
+    if (!context.mounted) return;
+    await _update(context, ref, next);
+    // Lets the person hear the new sound right away.
+    await _preview(ref, next);
   }
 
   Future<void> _pickVibration(BuildContext context, WidgetRef ref) async {
@@ -226,4 +281,16 @@ String vibrationLabel(AppLocalizations l10n, ReminderVibration vibration) =>
       ReminderVibration.long => l10n.vibrationLong,
       ReminderVibration.insistent => l10n.vibrationInsistent,
       ReminderVibration.off => l10n.vibrationOff,
+    };
+
+/// Name of the sound [settings] play, in the current language.
+String soundLabel(AppLocalizations l10n, ReminderSettings settings) =>
+    switch (settings.effectiveSound) {
+      ReminderSound.carKey => l10n.soundCarKey,
+      ReminderSound.doorbell => l10n.soundDoorbell,
+      ReminderSound.chimes => l10n.soundChimes,
+      ReminderSound.signal => l10n.soundSignal,
+      ReminderSound.bell => l10n.soundBell,
+      ReminderSound.phone => l10n.soundPhone,
+      ReminderSound.custom => settings.customSound!.name,
     };

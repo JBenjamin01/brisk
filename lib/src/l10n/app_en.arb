@@ -356,5 +356,45 @@
   "reminderPreviewBody": "Reminders will look, sound and vibrate like this.",
   "@reminderPreviewBody": {
     "description": "Body of the sample reminder notification."
+  },
+  "remindersSound": "Sound",
+  "@remindersSound": {
+    "description": "Setting that picks the reminder sound."
+  },
+  "soundCarKey": "Car key",
+  "@soundCarKey": {
+    "description": "Sound option: the chirp of a car's remote."
+  },
+  "soundDoorbell": "Doorbell",
+  "@soundDoorbell": {
+    "description": "Sound option."
+  },
+  "soundChimes": "Chimes",
+  "@soundChimes": {
+    "description": "Sound option."
+  },
+  "soundSignal": "Signal",
+  "@soundSignal": {
+    "description": "Sound option."
+  },
+  "soundBell": "Little bell",
+  "@soundBell": {
+    "description": "Sound option."
+  },
+  "soundPhone": "Phone default",
+  "@soundPhone": {
+    "description": "Sound option: the phone's notification sound."
+  },
+  "soundFromFiles": "From my files…",
+  "@soundFromFiles": {
+    "description": "Sound option that opens the file picker."
+  },
+  "soundImportUnsupported": "Custom sounds need Android 10 or newer.",
+  "@soundImportUnsupported": {
+    "description": "Shown when the phone cannot import a custom sound."
+  },
+  "soundImportFailed": "That file could not be used.",
+  "@soundImportFailed": {
+    "description": "Shown when importing a custom sound failed."
   }
 }

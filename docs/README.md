@@ -11,3 +11,4 @@
 | [Releasing](releasing.md) | Release flow, signing key and CI secrets |
 | [Decision records](adr/README.md) | Why each major technical choice was made |
 | [Roadmap](roadmap.md) | Milestones up to v1.0.0 |
+| [Sounds](sounds.md) | Bundled sounds, their CC0 sources and custom sounds |

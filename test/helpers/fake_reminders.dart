@@ -1,6 +1,7 @@
 import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
+import 'package:brisk/src/features/reminders/domain/sound_importer.dart';
 
 /// Records every plan instead of touching Android notifications.
 final class FakeReminderScheduler implements ReminderScheduler {
@@ -58,4 +59,20 @@ final class FakeNotificationPermissions implements NotificationPermissions {
 
   @override
   Future<void> openNotificationSettings() async => settingsOpened++;
+}
+
+/// Returns [result] (or throws [error]) instead of opening a file picker.
+final class FakeSoundImporter implements SoundImporter {
+  new({this.result, this.error});
+
+  CustomSound? result;
+  Exception? error;
+  int imports = 0;
+
+  @override
+  Future<CustomSound?> importNotificationSound() async {
+    imports++;
+    if (error case final error?) throw error;
+    return result;
+  }
 }

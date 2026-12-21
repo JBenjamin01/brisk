@@ -6,12 +6,14 @@ import 'package:brisk/src/features/household/application/session_controller.dart
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/local_notification_scheduler.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
+import 'package:brisk/src/features/reminders/data/platform_sound_importer.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/features/reminders/data/snooze_stores.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings_store.dart';
 import 'package:brisk/src/features/reminders/domain/snooze_store.dart';
+import 'package:brisk/src/features/reminders/domain/sound_importer.dart';
 import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
 import 'package:brisk/src/features/settings/domain/app_preferences.dart';
 import 'package:flutter/foundation.dart';
@@ -68,6 +70,10 @@ final reminderSyncProvider = Provider<ReminderSync>(
     clock: ref.watch(clockProvider),
     snoozes: ref.watch(snoozeStoreProvider),
   ),
+);
+
+final soundImporterProvider = Provider<SoundImporter>(
+  (ref) => const PlatformSoundImporter(),
 );
 
 final snoozeStoreProvider = Provider<SnoozeStore>(
