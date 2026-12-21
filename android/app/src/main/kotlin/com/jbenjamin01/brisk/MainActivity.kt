@@ -15,14 +15,15 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "brisk/sounds")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "importNotificationSound" -> {
+                    "importSound" -> {
                         val path = call.argument<String>("path")
                         val name = call.argument<String>("name")
+                        val alarm = call.argument<String>("kind") == "alarm"
                         if (path == null || name == null) {
                             result.error("args", "path and name are required", null)
                         } else {
                             try {
-                                result.success(importNotificationSound(File(path), name))
+                                result.success(importSound(File(path), name, alarm))
                             } catch (e: Exception) {
                                 result.error("import", e.message, null)
                             }
@@ -34,20 +35,23 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Copies [file] into Notifications/Brisk through MediaStore, so the
+     * Copies [file] into Notifications/Brisk (or Alarms/Brisk when [alarm])
+     * through MediaStore, so the
      * notification system (another process) can play it. Returns its
      * content:// address, or null before Android 10, where this would need
      * the storage permission.
      */
-    private fun importNotificationSound(file: File, name: String): String? {
+    private fun importSound(file: File, name: String, alarm: Boolean): String? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, name)
+            val folder =
+                if (alarm) Environment.DIRECTORY_ALARMS else Environment.DIRECTORY_NOTIFICATIONS
+            put(MediaStore.Audio.Media.RELATIVE_PATH, "$folder/Brisk")
             put(
-                MediaStore.Audio.Media.RELATIVE_PATH,
-                "${Environment.DIRECTORY_NOTIFICATIONS}/Brisk",
+                if (alarm) MediaStore.Audio.Media.IS_ALARM else MediaStore.Audio.Media.IS_NOTIFICATION,
+                1,
             )
-            put(MediaStore.Audio.Media.IS_NOTIFICATION, 1)
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
         val resolver = contentResolver
