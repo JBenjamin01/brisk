@@ -28,6 +28,10 @@ Future<void> recordStartWithUndo(
       ..showSnackBar(
         SnackBar(
           content: Text(l10n.startRecorded(car.name)),
+          // Snackbars with an action persist by default; undo is only
+          // offered for a short time.
+          persist: false,
+          duration: const Duration(seconds: 6),
           action: SnackBarAction(
             label: l10n.actionUndo,
             onPressed: () => unawaited(actions.undoStart(record)),
