@@ -72,6 +72,18 @@ void main() {
       expect(find.text('Hay que prender 1 auto'), findsOneWidget);
     });
 
+    testWidgets('the undo snackbar dismisses itself', (tester) async {
+      await tester.pumpApp(const HomeScreen(), cars: [overdue]);
+
+      await tester.tap(find.text('Lo prendí'));
+      await tester.pumpAndSettle();
+      expect(find.text('Deshacer'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 7));
+      await tester.pumpAndSettle();
+      expect(find.text('Deshacer'), findsNothing);
+    });
+
     testWidgets('shows an error when saving fails', (tester) async {
       await tester.pumpApp(
         const HomeScreen(),
