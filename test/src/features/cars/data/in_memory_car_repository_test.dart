@@ -22,6 +22,12 @@ void main() {
   final day3 = DateTime(2026, 6, 3, 9);
 
   group('cars', () {
+    test('fetchCars returns the current cars once', () async {
+      expect(await repo.fetchCars(), isEmpty);
+      final car = await repo.addCar(name: 'Sedán', intervalDays: 2);
+      expect(await repo.fetchCars(), [car]);
+    });
+
     test(
       'watchCars emits the current list immediately and after changes',
       () async {

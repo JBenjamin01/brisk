@@ -9,6 +9,10 @@ abstract interface class CarRepository {
   /// Emits the full list of cars now and after every change.
   Stream<List<Car>> watchCars();
 
+  /// Reads the cars once, preferring fresh server data when online.
+  /// Used by background work that cannot keep a listener open.
+  Future<List<Car>> fetchCars();
+
   /// Emits the latest [limit] starts of a car, newest first.
   Stream<List<StartRecord>> watchHistory(String carId, {int limit = 15});
 
