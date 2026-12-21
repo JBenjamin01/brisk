@@ -18,5 +18,9 @@
   "badgeToday": "hoy",
   "badgeLate": "tarde",
   "badgeDays": "{count, plural, =1{día} other{días}}",
-  "errorLoadingCars": "No se pudieron cargar los autos. Revisa tu conexión e inténtalo de nuevo."
+  "errorLoadingCars": "No se pudieron cargar los autos. Revisa tu conexión e inténtalo de nuevo.",
+  "carLastStartAnonymous": "Última vez: {when}",
+  "startRecorded": "{car}: encendido registrado",
+  "actionUndo": "Deshacer",
+  "errorSaving": "No se pudo guardar. Inténtalo de nuevo."
 }

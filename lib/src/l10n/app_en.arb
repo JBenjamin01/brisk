@@ -96,5 +96,24 @@
       }
     }
   },
-  "errorLoadingCars": "Couldn't load the cars. Check your connection and try again."
+  "errorLoadingCars": "Couldn't load the cars. Check your connection and try again.",
+  "carLastStartAnonymous": "Last: {when}",
+  "@carLastStartAnonymous": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "startRecorded": "{car}: start recorded",
+  "@startRecorded": {
+    "description": "Snackbar after recording a start.",
+    "placeholders": {
+      "car": {
+        "type": "String"
+      }
+    }
+  },
+  "actionUndo": "Undo",
+  "errorSaving": "Couldn't save. Try again."
 }
