@@ -181,5 +181,42 @@
   "onboardingJoinAction": "Join household",
   "errorConnection": "Couldn't connect. Check your internet and try again.",
   "startupError": "Brisk couldn't start. Check your connection and try again.",
-  "actionRetry": "Try again"
+  "actionRetry": "Try again",
+  "householdTitle": "Your household",
+  "householdCodeTitle": "Invitation code",
+  "householdCodeBody": "Share it with whoever should see and start the cars.",
+  "actionCopyCode": "Copy",
+  "codeCopied": "Code copied",
+  "actionRotateCode": "Change code",
+  "rotateCodeTitle": "Change the code?",
+  "rotateCodeBody": "The current code will stop working. People already in the household are not affected.",
+  "codeRotated": "New code: {code}",
+  "@codeRotated": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "householdMembers": "{count, plural, =1{1 member} other{{count} members}}",
+  "@householdMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberYou": "You",
+  "actionRename": "Change my name",
+  "actionLeaveHousehold": "Leave household",
+  "leaveHouseholdTitle": "Leave {name}?",
+  "@leaveHouseholdTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveHouseholdBody": "You'll stop seeing its cars on this phone. To come back you'll need an invitation code.",
+  "actionLeave": "Leave"
 }
