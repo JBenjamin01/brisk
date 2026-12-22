@@ -87,6 +87,28 @@ service cloud.firestore {
         allow delete: if uid == request.auth.uid;
       }
 
+      // ------------------------------------------------------------- photos
+      // Small square JPEGs: the household's own (any member may change it)
+      // and one per member (only its owner may change it).
+      match /photos/{photoId} {
+        function canChange() {
+          return photoId == 'household' || photoId == 'member_' + request.auth.uid;
+        }
+
+        allow read: if isMember(householdId);
+
+        allow create, update: if isMember(householdId)
+          && canChange()
+          && onlyKeys(['data', 'updatedAt', 'updatedBy'])
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() > 0
+          && request.resource.data.data.size() <= 102400
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid;
+
+        allow delete: if isMember(householdId) && canChange();
+      }
+
       // --------------------------------------------------------------- cars
       match /cars/{carId} {
         function validCar(car) {
