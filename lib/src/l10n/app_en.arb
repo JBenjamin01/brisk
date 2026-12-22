@@ -692,5 +692,52 @@
       }
     }
   },
-  "serviceDeleted": "Entry deleted"
+  "serviceDeleted": "Entry deleted",
+  "maintenanceFilterAll": "All",
+  "@maintenanceFilterAll": {
+    "description": "Filter chip that shows every maintenance entry."
+  },
+  "maintenanceKindEmpty": "No {kind} entries.",
+  "@maintenanceKindEmpty": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "maintenanceNothingYet": "Nothing logged yet.",
+  "maintenanceOdometer": "Odometer: {km}",
+  "@maintenanceOdometer": {
+    "description": "Latest odometer reading of the car, e.g. \"Odometer: 45,300 km\".",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "elapsedToday": "Today",
+  "elapsedDays": "{count, plural, =1{Yesterday} other{{count} days ago}}",
+  "@elapsedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "elapsedMonths": "{count, plural, =1{1 month ago} other{{count} months ago}}",
+  "@elapsedMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "elapsedYears": "{count, plural, =1{1 year ago} other{{count} years ago}}",
+  "@elapsedYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

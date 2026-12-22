@@ -139,15 +139,18 @@ void main() {
         find.byTooltip('Borrar este registro'),
         100,
       );
+      await tester.ensureVisible(find.byTooltip('Borrar este registro'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Borrar este registro'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Nunca encendido'), findsOneWidget);
-      expect(
+      await tester.scrollUntilVisible(
         find.text('Todavía no hay encendidos registrados.'),
-        findsOneWidget,
+        100,
       );
+      await tester.scrollUntilVisible(find.text('Nunca encendido'), -100);
+      expect(find.text('Nunca encendido'), findsOneWidget);
     });
 
     testWidgets('edits name and interval', (tester) async {

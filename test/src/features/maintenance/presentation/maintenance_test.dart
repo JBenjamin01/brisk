@@ -154,4 +154,103 @@ void main() {
     expect((await maintenance.fetchServices()).single, record('a'));
     expect(find.byType(ListTile), findsOneWidget);
   });
+
+  group('at a glance', () {
+    testWidgets('the car detail shows the last time of each kind', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        const CarDetailScreen(carId: 's'),
+        cars: [sedan],
+        maintenance: InMemoryMaintenanceRepository(
+          seed: [
+            record('oil'),
+            record(
+              'fuel',
+              kind: ServiceKind.fuel,
+              doneAt: DateTime(2026, 6, 9, 12),
+            ),
+            record('other-car', kind: ServiceKind.wash, carId: 'p'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kilometraje: 45.300 km'), findsOneWidget);
+      expect(find.text('Ayer · 9 jun 2026 · 45.300 km'), findsOneWidget);
+      expect(
+        find.text('Hace 2 meses · 12 mar 2026 · 45.300 km'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('glance.wash')), findsNothing);
+      final fuel = tester.getTopLeft(find.byKey(const Key('glance.fuel')));
+      final oil = tester.getTopLeft(find.byKey(const Key('glance.oil')));
+      expect(fuel.dy, lessThan(oil.dy));
+    });
+
+    testWidgets('says when nothing was logged', (tester) async {
+      await tester.pumpApp(const CarDetailScreen(carId: 's'), cars: [sedan]);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Aún no hay nada registrado.'), findsOneWidget);
+    });
+
+    testWidgets('the log filters by kind, starting from the given one', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        const MaintenanceScreen(carId: 's', kind: ServiceKind.oil),
+        cars: [sedan],
+        maintenance: InMemoryMaintenanceRepository(
+          seed: [
+            record('oil'),
+            record(
+              'fuel',
+              kind: ServiceKind.fuel,
+              doneAt: DateTime(2026, 6, 1, 12),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('service.oil')), findsOneWidget);
+      expect(find.byKey(const Key('service.fuel')), findsNothing);
+      expect(find.byKey(const Key('maintenance.filter.tires')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('maintenance.filter.all')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('service.fuel')), findsOneWidget);
+      expect(find.byKey(const Key('service.oil')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('maintenance.filter.fuel')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('service.oil')), findsNothing);
+
+      // Deleting the last entry of the kind keeps its chip so it can be cleared.
+      await tester.tap(find.byTooltip('Borrar registro'));
+      await tester.pumpAndSettle();
+      expect(find.text('No hay registros de Gasolina.'), findsOneWidget);
+      expect(find.byKey(const Key('maintenance.filter.fuel')), findsOneWidget);
+    });
+
+    testWidgets('logging from a filtered log starts with that kind', (
+      tester,
+    ) async {
+      final maintenance = InMemoryMaintenanceRepository(seed: [record('oil')]);
+      await tester.pumpApp(
+        const MaintenanceScreen(carId: 's', kind: ServiceKind.oil),
+        cars: [sedan],
+        maintenance: maintenance,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Registrar servicio'));
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      final kinds = (await maintenance.fetchServices()).map((s) => s.kind);
+      expect(kinds, [ServiceKind.oil, ServiceKind.oil]);
+    });
+  });
 }
