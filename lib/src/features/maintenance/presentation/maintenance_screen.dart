@@ -4,8 +4,10 @@ import 'package:brisk/src/core/providers.dart';
 import 'package:brisk/src/features/cars/presentation/cars_providers.dart';
 import 'package:brisk/src/features/maintenance/application/maintenance_providers.dart';
 import 'package:brisk/src/features/maintenance/domain/maintenance_summary.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/maintenance/domain/service_record.dart';
 import 'package:brisk/src/features/maintenance/presentation/maintenance_flow.dart';
+import 'package:brisk/src/features/maintenance/presentation/plan_card.dart';
 import 'package:brisk/src/features/maintenance/presentation/service_labels.dart';
 import 'package:brisk/src/features/maintenance/presentation/service_tile.dart';
 import 'package:brisk/src/l10n/l10n.dart';
@@ -33,6 +35,8 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen> {
     final l10n = context.l10n;
     final carName = ref.watch(carProvider(widget.carId)).value?.name;
     final services = ref.watch(carServicesProvider(widget.carId));
+    final plans = ref.watch(carPlansProvider(widget.carId)).value ?? const {};
+    final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
 
     return Scaffold(
       appBar: AppBar(
@@ -60,14 +64,17 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen> {
         label: Text(l10n.actionLogService),
       ),
       body: switch (services) {
-        AsyncData(:final value) when value.isEmpty => Center(
+        AsyncData(:final value) when value.isEmpty && _kind == null => Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Text(l10n.maintenanceEmpty, textAlign: TextAlign.center),
           ),
         ),
         AsyncData(:final value) => _Log(
+          carId: widget.carId,
           services: value,
+          plans: plans,
+          now: now,
           kind: _kind,
           onKind: (kind) => setState(() => _kind = kind),
         ),
@@ -79,21 +86,33 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen> {
 }
 
 class _Log extends StatelessWidget {
-  const new({required this.services, required this.kind, required this.onKind});
+  const new({
+    required this.carId,
+    required this.services,
+    required this.plans,
+    required this.now,
+    required this.kind,
+    required this.onKind,
+  });
 
+  final String carId;
   final List<ServiceRecord> services;
+  final Map<ServiceKind, ServicePlan> plans;
+  final DateTime now;
   final ServiceKind? kind;
   final ValueChanged<ServiceKind?> onKind;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // Chips in the usual order of the kinds, only for kinds in the log, plus
-    // the selected one so it can be cleared after its last entry is deleted.
-    final logged = MaintenanceSummary(services).kinds.toSet();
+    // Chips in the usual order of the kinds, for kinds in the log or with a
+    // reminder, plus the selected one so it can be cleared after its last
+    // entry is deleted.
+    final summary = MaintenanceSummary(services);
+    final logged = summary.kinds.toSet();
     final kinds = [
       for (final k in ServiceKind.values)
-        if (logged.contains(k) || k == kind) k,
+        if (logged.contains(k) || plans.containsKey(k) || k == kind) k,
     ];
     final shown = [
       for (final service in services)
@@ -128,6 +147,16 @@ class _Log extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
+        if (kind case final kind?) ...[
+          PlanCard(
+            carId: carId,
+            kind: kind,
+            plan: plans[kind],
+            summary: summary,
+            now: now,
+          ),
+          const SizedBox(height: 8),
+        ],
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 32),

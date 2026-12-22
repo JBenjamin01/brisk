@@ -1,3 +1,4 @@
+import 'package:brisk/src/features/maintenance/domain/service_record.dart';
 import 'package:meta/meta.dart';
 
 enum ReminderKind {
@@ -9,6 +10,9 @@ enum ReminderKind {
 
   /// The due day has passed and nobody has started it yet.
   overdue,
+
+  /// A maintenance plan comes due that day ([PlannedReminder.service]).
+  service,
 }
 
 /// A notification the device should show at [fireAt].
@@ -21,6 +25,7 @@ final class PlannedReminder {
     required this.fireAt,
     required this.kind,
     this.daysOverdue = 0,
+    this.service,
   });
 
   /// Stable notification id: the same car and day always map to the same id,
@@ -34,6 +39,9 @@ final class PlannedReminder {
   /// Whole days past the due day at [fireAt]; 0 for [ReminderKind.due].
   final int daysOverdue;
 
+  /// The kind of maintenance, for [ReminderKind.service].
+  final ServiceKind? service;
+
   @override
   bool operator ==(Object other) =>
       other is PlannedReminder &&
@@ -42,11 +50,12 @@ final class PlannedReminder {
       other.carName == carName &&
       other.fireAt == fireAt &&
       other.kind == kind &&
-      other.daysOverdue == daysOverdue;
+      other.daysOverdue == daysOverdue &&
+      other.service == service;
 
   @override
   int get hashCode =>
-      Object.hash(id, carId, carName, fireAt, kind, daysOverdue);
+      Object.hash(id, carId, carName, fireAt, kind, daysOverdue, service);
 
   @override
   String toString() => 'PlannedReminder($carName, ${kind.name}, $fireAt)';

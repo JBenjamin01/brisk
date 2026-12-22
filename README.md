@@ -41,7 +41,8 @@ remembers who started which one, or when. Brisk keeps that answer in one shared 
 - **Reminders that just work.** A notification on the day a car is due, at the time you choose, even when
   the app is closed. They update when someone else starts the car.
 - **Maintenance log.** Fuel, oil changes, brake fluid, tires, inspection and more for each car, with
-  date and, if you want, odometer, cost and a note. Shared with the household.
+  date and, if you want, odometer, cost and a note. Shared with the household. See when each was last
+  done, and set reminders every N months or N km.
 - **Faces, not just names.** A photo for the household and one for each member.
 - **Invite with a link or a QR code.** Share an invitation through WhatsApp or any app, or show a QR code
   to scan; it opens Brisk with the code filled in, or a page explaining how to install it.

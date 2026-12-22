@@ -141,6 +141,32 @@ service cloud.firestore {
         allow update: if false;
       }
 
+      // ------------------------------------------------------- servicePlans
+      // Maintenance reminders: one per car and kind, every N months and/or
+      // every N km.
+      match /servicePlans/{planId} {
+        function validPlan(plan) {
+          return plan.carId is string
+            && planId == plan.carId + '_' + plan.kind
+            && exists(/databases/$(database)/documents/households/$(householdId)/cars/$(plan.carId))
+            && plan.kind in ['fuel', 'oil', 'brakeFluid', 'coolant', 'tires', 'battery', 'wash', 'inspection', 'other']
+            && (plan.everyMonths == null
+                || (plan.everyMonths is int && plan.everyMonths >= 1 && plan.everyMonths <= 60))
+            && (plan.everyKm == null
+                || (plan.everyKm is int && plan.everyKm >= 100 && plan.everyKm <= 100000))
+            && (plan.everyMonths != null || plan.everyKm != null)
+            && plan.updatedAt == request.time;
+        }
+
+        allow read: if isMember(householdId);
+
+        allow create, update: if isMember(householdId)
+          && onlyKeys(['carId', 'kind', 'everyMonths', 'everyKm', 'updatedAt'])
+          && validPlan(request.resource.data);
+
+        allow delete: if isMember(householdId);
+      }
+
       // --------------------------------------------------------------- cars
       match /cars/{carId} {
         function validCar(car) {

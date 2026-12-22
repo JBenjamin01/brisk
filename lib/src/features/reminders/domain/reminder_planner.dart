@@ -1,6 +1,7 @@
 import 'package:brisk/src/core/calendar.dart';
 import 'package:brisk/src/features/cars/domain/car.dart';
 import 'package:brisk/src/features/cars/domain/car_schedule.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 
@@ -20,6 +21,9 @@ import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 /// A snoozed car ("remind me in 1 hour") gets one extra reminder at the
 /// snooze time, as long as it still needs starting by then: starting it, here
 /// or on another phone, drops the snooze.
+///
+/// A maintenance plan gets one reminder on the day it comes due by date. Once
+/// that day has passed the car detail shows it as due; it is not repeated.
 final class ReminderPlanner {
   const new({this.daysAhead = 3});
 
@@ -31,9 +35,11 @@ final class ReminderPlanner {
     required DateTime now,
     required ReminderSettings settings,
     Map<String, DateTime> snoozes = const {},
+    Iterable<ServiceDue> services = const [],
   }) {
     if (!settings.enabled) return const [];
     final today = now.startOfDay;
+    final carNames = {for (final car in cars) car.id: car.name};
 
     final reminders = <PlannedReminder>[];
     for (final car in cars) {
@@ -89,6 +95,21 @@ final class ReminderPlanner {
         ),
       );
     }
+    for (final due in services) {
+      final carName = carNames[due.carId];
+      final fireAt = settings.on(due.dueDate);
+      if (carName == null || !fireAt.isAfter(now)) continue;
+      reminders.add(
+        PlannedReminder(
+          id: serviceId(due.carId, due.kind.name, due.dueDate),
+          carId: due.carId,
+          carName: carName,
+          fireAt: fireAt,
+          kind: ReminderKind.service,
+          service: due.kind,
+        ),
+      );
+    }
     return reminders..sort((a, b) => a.fireAt.compareTo(b.fireAt));
   }
 
@@ -102,6 +123,10 @@ final class ReminderPlanner {
   /// Notification id of the snoozed reminder of [carId]; snoozing again
   /// replaces it.
   static int snoozeId(String carId) => _hash('$carId|snooze');
+
+  /// Notification id of the [kind] maintenance of [carId] due on [day].
+  static int serviceId(String carId, String kind, DateTime day) =>
+      _hash('$carId|service|$kind|${day.year}-${day.month}-${day.day}');
 
   static int _hash(String key) {
     var hash = 0x811c9dc5;

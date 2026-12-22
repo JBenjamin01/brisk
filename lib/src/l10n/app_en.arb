@@ -739,5 +739,120 @@
         "type": "int"
       }
     }
+  },
+  "reminderServiceTitle": "{kind} · {car}",
+  "@reminderServiceTitle": {
+    "description": "Notification title when a maintenance plan comes due, e.g. \"Oil change · Corolla\".",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "car": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderServiceBody": "It's due. Log it in Brisk once it's done.",
+  "planTitle": "Reminder",
+  "@planTitle": {
+    "description": "Title of the maintenance reminder card and sheet."
+  },
+  "planNone": "No reminder. Set one to be told when it's due again.",
+  "planEvery": "Every {interval}",
+  "@planEvery": {
+    "description": "E.g. \"Every 6 months or 5,000 km\".",
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "planMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@planMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planOr": "{a} or {b}",
+  "@planOr": {
+    "description": "Joins the time and distance intervals.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "planMonthsField": "Every (months)",
+  "planKmField": "Every (km)",
+  "planMonthsInvalid": "From {min} to {max} months",
+  "@planMonthsInvalid": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "planKmInvalid": "From {min} to {max} km",
+  "@planKmInvalid": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "planNeedsOne": "Fill in months, kilometers or both.",
+  "planHint": "Counted from the last time it was done. Whichever comes first.",
+  "planKmHint": "Distance needs the odometer in your entries.",
+  "actionSetReminder": "Set reminder",
+  "actionRemoveReminder": "Remove reminder",
+  "planDue": "Due now",
+  "planDueInDays": "{count, plural, =1{Due tomorrow} other{In {count} days}}",
+  "@planDueInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planDueInKm": "In {km}",
+  "@planDueInKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "planNoRecord": "Log it once to start counting",
+  "planUnknown": "Add the odometer to count km",
+  "planNext": "Next: {when}",
+  "@planNext": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "planDueInDaysOrKm": "{count, plural, =1{Tomorrow or in {km}} other{In {count} days or {km}}}",
+  "@planDueInDaysOrKm": {
+    "description": "Plan due by time and distance, whichever comes first.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
   }
 }

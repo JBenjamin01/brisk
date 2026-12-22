@@ -1,9 +1,11 @@
 import 'package:brisk/src/core/exceptions.dart';
 import 'package:brisk/src/features/maintenance/domain/maintenance_repository.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/maintenance/domain/service_record.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// [MaintenanceRepository] backed by `households/{householdId}/services`.
+/// [MaintenanceRepository] backed by `households/{householdId}/services` and
+/// `servicePlans`.
 ///
 /// One collection for the whole household, each entry tagged with its car:
 /// a single listener feeds every screen and the reminders, and a family
@@ -19,6 +21,9 @@ final class FirestoreMaintenanceRepository implements MaintenanceRepository {
 
   CollectionReference<Map<String, dynamic>> get _services =>
       _db.collection('households/$householdId/services');
+
+  CollectionReference<Map<String, dynamic>> get _plans =>
+      _db.collection('households/$householdId/servicePlans');
 
   Query<Map<String, dynamic>> get _newestFirst =>
       _services.orderBy('doneAt', descending: true);
@@ -64,6 +69,38 @@ final class FirestoreMaintenanceRepository implements MaintenanceRepository {
   Future<void> deleteService(String serviceId) =>
       _guard(_services.doc(serviceId).delete());
 
+  @override
+  Stream<List<ServicePlan>> watchPlans() => _plans.snapshots().map(
+    (snap) => [for (final doc in snap.docs) ?_planFrom(doc.data())],
+  );
+
+  @override
+  Future<List<ServicePlan>> fetchPlans() async {
+    final snap = await _guard(_plans.get());
+    return [for (final doc in snap.docs) ?_planFrom(doc.data())];
+  }
+
+  @override
+  Future<void> savePlan(ServicePlan plan) async {
+    if (!ServicePlan.isValidMonths(plan.everyMonths) ||
+        !ServicePlan.isValidKm(plan.everyKm)) {
+      throw ValidationException('Invalid plan: $plan');
+    }
+    await _guard(
+      _plans.doc(plan.id).set({
+        'carId': plan.carId,
+        'kind': plan.kind.name,
+        'everyMonths': plan.everyMonths,
+        'everyKm': plan.everyKm,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }),
+    );
+  }
+
+  @override
+  Future<void> deletePlan(String carId, ServiceKind kind) =>
+      _guard(_plans.doc(ServicePlan.idFor(carId, kind)).delete());
+
   Future<void> _write(ServiceRecord record) => _guard(
     _services.doc(record.id).set({
       'carId': record.carId,
@@ -97,12 +134,26 @@ final class FirestoreMaintenanceRepository implements MaintenanceRepository {
     );
   }
 
+  static ServicePlan? _planFrom(Map<String, dynamic> data) {
+    final kind = _kind(data['kind']);
+    final months = (data['everyMonths'] as num?)?.toInt();
+    final km = (data['everyKm'] as num?)?.toInt();
+    if (kind == null || (months == null && km == null)) return null;
+    return ServicePlan(
+      carId: data['carId'] as String? ?? '',
+      kind: kind,
+      everyMonths: months,
+      everyKm: km,
+    );
+  }
+
+  static ServiceKind? _kind(Object? name) =>
+      ServiceKind.values.where((kind) => kind.name == name).firstOrNull;
+
   /// `null` for an entry of a kind this version does not know (written by a
   /// newer app), so it is skipped instead of shown as something else.
   static ServiceRecord? _recordFrom(String id, Map<String, dynamic> data) {
-    final kind = ServiceKind.values
-        .where((kind) => kind.name == data['kind'])
-        .firstOrNull;
+    final kind = _kind(data['kind']);
     final doneAt = data['doneAt'];
     if (kind == null || doneAt is! Timestamp) return null;
     return ServiceRecord(

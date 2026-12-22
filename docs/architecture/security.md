@@ -43,6 +43,8 @@ households/{hid}/cars/{carId}            read/write: isMember(hid) + schema vali
 households/{hid}/cars/{carId}/starts/{s} read/create/delete: isMember(hid); uid == request.auth.uid
 households/{hid}/services/{s}            read/create/delete: isMember(hid); uid == request.auth.uid;
                                          car must exist; known kind; values in range; never updated
+households/{hid}/servicePlans/{c_k}      read/write/delete: isMember(hid); id == carId + "_" + kind;
+                                         car must exist; 1–60 months and/or 100–100,000 km
 ```
 
 The full rules live in `firestore.rules` and are covered by emulator tests in `firestore-tests/`.
