@@ -1,11 +1,19 @@
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/cars/domain/car_look.dart';
 import 'package:brisk/src/features/cars/domain/car_validation.dart';
+import 'package:brisk/src/features/cars/presentation/car_look_labels.dart';
+import 'package:brisk/src/features/cars/presentation/widgets/car_silhouette.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Values entered in [CarFormSheet].
-typedef CarFormResult = ({String name, int intervalDays});
+typedef CarFormResult = ({
+  String name,
+  int intervalDays,
+  CarType type,
+  CarColor color,
+});
 
 /// Bottom sheet to add a car or edit an existing one.
 ///
@@ -35,6 +43,8 @@ class _CarFormSheetState extends State<CarFormSheet> {
   late final _interval = TextEditingController(
     text: '${widget.car?.intervalDays ?? Car.defaultIntervalDays}',
   );
+  late CarType _type = widget.car?.type ?? Car.defaultType;
+  late CarColor _color = widget.car?.color ?? Car.defaultColor;
 
   @override
   void dispose() {
@@ -57,6 +67,8 @@ class _CarFormSheetState extends State<CarFormSheet> {
     Navigator.of(context).pop<CarFormResult>((
       name: CarValidation.normalizeName(_name.text),
       intervalDays: int.parse(_interval.text.trim()),
+      type: _type,
+      color: _color,
     ));
   }
 
@@ -66,7 +78,7 @@ class _CarFormSheetState extends State<CarFormSheet> {
     final theme = Theme.of(context);
     final isEditing = widget.car != null;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         24,
         0,
@@ -83,7 +95,19 @@ class _CarFormSheetState extends State<CarFormSheet> {
               isEditing ? l10n.carFormEditTitle : l10n.carFormAddTitle,
               style: theme.textTheme.headlineSmall,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
+            Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: CarSilhouette(
+                  key: ValueKey((_type, _color)),
+                  type: _type,
+                  color: _color,
+                  width: 200,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               key: const Key('carForm.name'),
               controller: _name,
@@ -149,6 +173,37 @@ class _CarFormSheetState extends State<CarFormSheet> {
                 ),
               ],
             ),
+            const SizedBox(height: 16),
+            Text(l10n.carFormType, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final type in CarType.values)
+                  ChoiceChip(
+                    key: Key('carForm.type.${type.name}'),
+                    label: Text(carTypeLabel(l10n, type)),
+                    selected: type == _type,
+                    onSelected: (_) => setState(() => _type = type),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.carFormColor, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final color in CarColor.values)
+                  _ColorSwatch(
+                    color: color,
+                    selected: color == _color,
+                    onTap: () => setState(() => _color = color),
+                  ),
+              ],
+            ),
             const SizedBox(height: 24),
             FilledButton(
               key: const Key('carForm.submit'),
@@ -156,6 +211,64 @@ class _CarFormSheetState extends State<CarFormSheet> {
               child: Text(isEditing ? l10n.actionSave : l10n.actionAddCar),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ColorSwatch extends StatelessWidget {
+  const new({required this.color, required this.selected, required this.onTap});
+
+  final CarColor color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final paint = carPaint(color);
+    final label = carColorLabel(context.l10n, color);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: InkResponse(
+          key: Key('carForm.color.${color.name}'),
+          onTap: onTap,
+          radius: 24,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            width: 40,
+            height: 40,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected ? scheme.primary : Colors.transparent,
+                width: 2.5,
+              ),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: paint,
+                shape: BoxShape.circle,
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+              child: selected
+                  ? Icon(
+                      Icons.check,
+                      size: 18,
+                      color: paint.computeLuminance() > 0.5
+                          ? Colors.black87
+                          : Colors.white,
+                    )
+                  : null,
+            ),
+          ),
         ),
       ),
     );

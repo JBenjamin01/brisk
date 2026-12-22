@@ -1,6 +1,7 @@
 import 'package:brisk/src/app/theme.dart';
 import 'package:brisk/src/features/cars/domain/car_schedule.dart';
 import 'package:brisk/src/features/cars/presentation/formatters.dart';
+import 'package:brisk/src/features/cars/presentation/widgets/car_silhouette.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +12,7 @@ class CarCard extends StatelessWidget {
     required this.now,
     this.onStarted,
     this.onTap,
+    this.showSilhouette = true,
     super.key,
   });
 
@@ -18,6 +20,10 @@ class CarCard extends StatelessWidget {
   final DateTime now;
   final VoidCallback? onStarted;
   final VoidCallback? onTap;
+
+  /// Whether to draw the car next to its name (the detail screen shows a
+  /// larger one above instead).
+  final bool showSilhouette;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +69,16 @@ class CarCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (showSilhouette) ...[
+                    const SizedBox(width: 8),
+                    ExcludeSemantics(
+                      child: CarSilhouette(
+                        type: car.type,
+                        color: car.color,
+                        width: 104,
+                      ),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 14),
