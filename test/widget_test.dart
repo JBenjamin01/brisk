@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:brisk/src/app/app.dart';
+import 'package:brisk/src/app/router.dart';
 import 'package:brisk/src/app/splash.dart';
 import 'package:brisk/src/core/firebase/firebase_providers.dart';
 import 'package:brisk/src/features/cars/data/car_repository_provider.dart';
@@ -209,6 +210,60 @@ void main() {
 
     expect(find.text('Todavía no hay autos'), findsOneWidget);
     expect((await store.load()).householdId, household.id);
+  });
+
+  group('invitation links', () {
+    Future<void> open(WidgetTester tester, String location) async {
+      ProviderScope.containerOf(tester.element(find.byType(BriskApp)))
+          .read(routerProvider)
+          .go(location);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('open the join form with the code filled in', (tester) async {
+      await boot(tester);
+
+      await open(tester, '/join/K7P2QX9M');
+
+      expect(find.text('Unirme a la casa'), findsOneWidget);
+      expect(find.text('K7P2-QX9M'), findsOneWidget);
+    });
+
+    testWidgets('join the household once a name is typed', (tester) async {
+      final household = await InMemoryHouseholdRepository(
+        uid: 'uid-other',
+        backend: backend,
+      ).create(name: 'Casa', memberName: 'Ana');
+      await boot(tester);
+      await open(tester, '/join/${household.joinCode}');
+
+      await tester.enterText(
+        find.byKey(const Key('onboarding.memberName')),
+        'Luis',
+      );
+      await tester.tap(find.text('Unirme a la casa'));
+      await tester.pumpAndSettle();
+
+      expect((await store.load()).householdId, household.id);
+    });
+
+    testWidgets('show the current household when already in one', (
+      tester,
+    ) async {
+      final household = await InMemoryHouseholdRepository(
+        uid: 'uid-me',
+        backend: backend,
+      ).create(name: 'Casa Sur', memberName: 'Ana');
+      store = InMemorySessionStore(
+        Session(householdId: household.id, displayName: 'Ana'),
+      );
+      await boot(tester);
+
+      await open(tester, '/join/K7P2QX9M');
+
+      expect(find.text('Tu casa'), findsWidgets);
+      expect(find.text('Casa Sur'), findsOneWidget);
+    });
   });
 
   testWidgets('shows the splash while signing in', (tester) async {

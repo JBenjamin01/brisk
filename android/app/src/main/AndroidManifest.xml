@@ -29,6 +29,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Invitation links (docs/architecture/invitations.md). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="brisk-7a0e7.web.app" android:pathPrefix="/join/"/>
+            </intent-filter>
         </activity>
         <!-- Scheduled notifications and their restore after a reboot. -->
         <receiver
