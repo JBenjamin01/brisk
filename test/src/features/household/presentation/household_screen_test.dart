@@ -220,6 +220,10 @@ void main() {
       final container = await pump(tester);
       picker(container).result = jpeg;
 
+      await tester.ensureVisible(
+        find.byKey(const Key('member.photo.uid-luis')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('member.photo.uid-luis')));
       await tester.pumpAndSettle();
       expect(find.text('Tomar una foto'), findsNothing);
