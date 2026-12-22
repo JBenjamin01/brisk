@@ -7,5 +7,12 @@ abstract final class Routes {
   static const settings = '/settings';
   static const carPattern = '/cars/:carId';
 
+  /// Opened from an invitation link (`InviteLink`).
+  static const joinPattern = '/join/:code';
+
+  /// Onboarding with the join form filled in with [code].
+  static String welcomeWithCode(String code) =>
+      Uri(path: welcome, queryParameters: {'code': code}).toString();
+
   static String car(String carId) => '/cars/${Uri.encodeComponent(carId)}';
 }

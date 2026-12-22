@@ -12,7 +12,10 @@ enum OnboardingMode { create, join }
 
 /// First screen on a new device: pick a name and create or join a household.
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({super.key, this.initialCode});
+
+  /// Code from an invitation link: opens the join form with it filled in.
+  final String? initialCode;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -27,6 +30,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   OnboardingMode _mode = OnboardingMode.create;
   bool _busy = false;
   String? _codeError;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyInvitation();
+  }
+
+  @override
+  void didUpdateWidget(OnboardingScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCode != oldWidget.initialCode) _applyInvitation();
+  }
+
+  void _applyInvitation() {
+    final code = widget.initialCode;
+    if (code == null || !JoinCode.isValid(code)) return;
+    _mode = OnboardingMode.join;
+    _code.text = JoinCode.format(code);
+    _codeError = null;
+  }
 
   @override
   void dispose() {
