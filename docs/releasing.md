@@ -83,3 +83,9 @@ keyPassword=...
 Release builds run Android lint, which needs **JDK 21 or newer** (on JDK 17 it crashes with
 `NoSuchMethodError: List.removeLast()`). Point Flutter at one with `flutter config --jdk-dir <path>`,
 then run `flutter build apk --release`.
+
+## Invitation links
+
+`hosting/public/.well-known/assetlinks.json` lists the SHA-256 of the release certificate (shown in
+the release job summary). Android only opens invitation links in Brisk when it matches, so update it
+and run `firebase deploy --only hosting` if the key ever changes.
