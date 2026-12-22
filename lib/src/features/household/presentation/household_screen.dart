@@ -5,7 +5,9 @@ import 'package:brisk/src/features/household/application/household_actions.dart'
 import 'package:brisk/src/features/household/domain/household.dart';
 import 'package:brisk/src/features/household/domain/invite_link.dart';
 import 'package:brisk/src/features/household/domain/join_code.dart';
+import 'package:brisk/src/features/household/domain/photo_repository.dart';
 import 'package:brisk/src/features/household/presentation/invite_qr.dart';
+import 'package:brisk/src/features/household/presentation/profile_photo.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +55,17 @@ class _Content extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
+        const SizedBox(height: 8),
+        Center(
+          child: EditablePhoto(
+            key: const Key('household.photo'),
+            photoId: PhotoIds.household,
+            semanticLabel: l10n.photoHousehold,
+            radius: 48,
+            placeholder: const Icon(Icons.home_outlined, size: 44),
+          ),
+        ),
+        const SizedBox(height: 12),
         Text(
           household.name,
           style: theme.textTheme.headlineSmall,
@@ -241,7 +254,16 @@ class _MemberTile extends ConsumerWidget {
     final initial = member.displayName.characters.first.toUpperCase();
 
     return ListTile(
-      leading: CircleAvatar(child: Text(initial)),
+      leading: EditablePhoto(
+        key: Key('member.photo.${member.uid}'),
+        photoId: PhotoIds.member(member.uid),
+        // Only your own photo can be changed.
+        editable: isMe,
+        semanticLabel: isMe
+            ? l10n.photoYours
+            : l10n.photoOf(member.displayName),
+        placeholder: Text(initial),
+      ),
       title: Text(member.displayName),
       subtitle: isMe ? Text(l10n.memberYou) : null,
       trailing: isMe
