@@ -95,18 +95,21 @@ service cloud.firestore {
             && car.intervalDays >= 1 && car.intervalDays <= 60
             && (car.lastStartedAt == null || car.lastStartedAt is timestamp)
             && (car.lastStartedBy == null || car.lastStartedBy is string)
-            && (car.lastStartId == null || car.lastStartId is string);
+            && (car.lastStartId == null || car.lastStartId is string)
+            // Optional since 1.3.0; older cars have neither.
+            && car.get('type', 'sedan') in ['sedan', 'hatchback', 'suv', 'pickup', 'van', 'motorcycle']
+            && car.get('color', 'silver') in ['white', 'silver', 'gray', 'black', 'red', 'wine', 'orange', 'yellow', 'green', 'blue', 'navy', 'beige', 'brown'];
         }
 
         allow read: if isMember(householdId);
 
         allow create: if isMember(householdId)
-          && onlyKeys(['name', 'intervalDays', 'lastStartedAt', 'lastStartedBy', 'lastStartId', 'createdAt'])
+          && onlyKeys(['name', 'intervalDays', 'type', 'color', 'lastStartedAt', 'lastStartedBy', 'lastStartId', 'createdAt'])
           && validCar(request.resource.data)
           && request.resource.data.createdAt == request.time;
 
         allow update: if isMember(householdId)
-          && onlyKeys(['name', 'intervalDays', 'lastStartedAt', 'lastStartedBy', 'lastStartId', 'createdAt'])
+          && onlyKeys(['name', 'intervalDays', 'type', 'color', 'lastStartedAt', 'lastStartedBy', 'lastStartId', 'createdAt'])
           && request.resource.data.createdAt == resource.data.createdAt
           && validCar(request.resource.data);
 
