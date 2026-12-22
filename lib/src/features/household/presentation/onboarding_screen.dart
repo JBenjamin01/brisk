@@ -2,6 +2,7 @@ import 'package:brisk/src/core/exceptions.dart';
 import 'package:brisk/src/features/household/application/household_actions.dart';
 import 'package:brisk/src/features/household/domain/household.dart';
 import 'package:brisk/src/features/household/domain/join_code.dart';
+import 'package:brisk/src/features/household/presentation/scan_invite_screen.dart';
 import 'package:brisk/src/features/settings/presentation/settings_screen.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter/services.dart';
@@ -179,6 +180,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               hintText: 'ABCD-1234',
                               errorText: _codeError,
                               border: const OutlineInputBorder(),
+                              suffixIcon: IconButton(
+                                key: const Key('onboarding.scan'),
+                                tooltip: l10n.actionScanQr,
+                                icon: const Icon(Icons.qr_code_scanner),
+                                onPressed: _busy ? null : _scan,
+                              ),
                             ),
                             validator: (value) => JoinCode.isValid(value ?? '')
                                 ? null
@@ -224,6 +231,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _scan() async {
+    final code = await ref.read(inviteScannerProvider)(context);
+    if (code == null || !mounted) return;
+    setState(() {
+      _code.text = JoinCode.format(code);
+      _codeError = null;
+    });
   }
 
   Future<void> _submit() async {
