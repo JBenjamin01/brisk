@@ -4,7 +4,9 @@ import 'package:brisk/src/core/providers.dart';
 import 'package:brisk/src/features/cars/data/car_repository_provider.dart';
 import 'package:brisk/src/features/cars/data/in_memory_car_repository.dart';
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/household/application/photo_providers.dart';
 import 'package:brisk/src/features/household/data/household_providers.dart';
+import 'package:brisk/src/features/household/data/in_memory_photo_repository.dart';
 import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
@@ -17,6 +19,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_photos.dart';
 import 'fake_reminders.dart';
 import 'fake_start_sound.dart';
 
@@ -58,6 +61,8 @@ extension PumpApp on WidgetTester {
           ),
           snoozeStoreProvider.overrideWithValue(InMemorySnoozeStore()),
           startSoundPlayerProvider.overrideWithValue(FakeStartSoundPlayer()),
+          photoRepositoryProvider.overrideWithValue(InMemoryPhotoRepository()),
+          photoPickerProvider.overrideWithValue(FakePhotoPicker()),
           startSoundImporterProvider.overrideWithValue(
             FakeStartSoundImporter(),
           ),

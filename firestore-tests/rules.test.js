@@ -8,6 +8,7 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  Bytes,
   Timestamp,
   deleteDoc,
   doc,
@@ -281,6 +282,54 @@ describe('cars', () => {
     const fs = db('ana');
     await assertSucceeds(updateDoc(doc(fs, `households/${HOUSE}/cars/car1`), { intervalDays: 5 }));
     await assertSucceeds(deleteDoc(doc(fs, `households/${HOUSE}/cars/car1`)));
+  });
+});
+
+describe('photos', () => {
+  beforeEach(seed);
+
+  const photoDoc = (fs, id) => doc(fs, `households/${HOUSE}/photos/${id}`);
+  const photo = (uid, size = 2000) => ({
+    data: Bytes.fromUint8Array(new Uint8Array(size).fill(7)),
+    updatedAt: serverTimestamp(),
+    updatedBy: uid,
+  });
+
+  test('members set the household photo and their own', async () => {
+    const fs = db('ana');
+    await assertSucceeds(setDoc(photoDoc(fs, 'household'), photo('ana')));
+    await assertSucceeds(setDoc(photoDoc(fs, 'member_ana'), photo('ana')));
+    await assertSucceeds(getDoc(photoDoc(fs, 'household')));
+    await assertSucceeds(deleteDoc(photoDoc(fs, 'member_ana')));
+  });
+
+  test("nobody changes another member's photo", async () => {
+    const fs = db('ana');
+    await assertFails(setDoc(photoDoc(fs, 'member_luis'), photo('ana')));
+    await assertFails(deleteDoc(photoDoc(fs, 'member_luis')));
+    await assertFails(setDoc(photoDoc(fs, 'other'), photo('ana')));
+  });
+
+  test('photos are small bytes stamped by their author', async () => {
+    const fs = db('ana');
+    await assertFails(setDoc(photoDoc(fs, 'household'), photo('ana', 102401)));
+    await assertFails(setDoc(photoDoc(fs, 'household'), { ...photo('ana'), data: 'base64...' }));
+    await assertFails(setDoc(photoDoc(fs, 'household'), photo('luis')));
+    await assertFails(setDoc(photoDoc(fs, 'household'), { ...photo('ana'), extra: 1 }));
+  });
+
+  test('leaving deletes your member document and photo together', async () => {
+    const fs = db('ana');
+    await assertSucceeds(setDoc(photoDoc(fs, 'member_ana'), photo('ana')));
+    const batch = writeBatch(fs);
+    batch.delete(doc(fs, `households/${HOUSE}/members/ana`));
+    batch.delete(photoDoc(fs, 'member_ana'));
+    await assertSucceeds(batch.commit());
+  });
+
+  test('outsiders neither read nor write photos', async () => {
+    await assertFails(getDoc(photoDoc(db('eve'), 'household')));
+    await assertFails(setDoc(photoDoc(db('eve'), 'household'), photo('eve')));
   });
 });
 

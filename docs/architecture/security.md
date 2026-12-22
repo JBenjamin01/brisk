@@ -34,6 +34,11 @@ households/{hid}/members/{uid}
   update: uid == request.auth.uid  (display name only)
   delete: uid == request.auth.uid
 
+households/{hid}/photos/{id}
+  read:   isMember(hid)
+  write:  isMember(hid) && (id == "household" || id == "member_" + uid)
+          && data is bytes <= 100 KiB && updatedBy == uid
+
 households/{hid}/cars/{carId}            read/write: isMember(hid) + schema validation
 households/{hid}/cars/{carId}/starts/{s} read/create/delete: isMember(hid); uid == request.auth.uid
 ```
@@ -42,5 +47,8 @@ The full rules live in `firestore.rules` and are covered by emulator tests in `f
 
 ## Privacy
 
-Only a self-chosen display name is stored. No email, phone number, contacts or location.
+Only a self-chosen display name and, if the person adds them, small profile photos are stored. No
+email, phone number, contacts or location. Photos are re-encoded on the phone before upload, which drops
+their metadata (camera, GPS); only the household's members can read them, and leaving the household
+deletes your own.
 Anonymous accounts are per device; reinstalling the app means joining again with the code.

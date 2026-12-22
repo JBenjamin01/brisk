@@ -600,5 +600,42 @@
         "type": "String"
       }
     }
+  },
+  "photoHousehold": "Household photo. Tap to change it.",
+  "@photoHousehold": {
+    "description": "Spoken label of the household photo."
+  },
+  "photoYours": "Your photo. Tap to change it.",
+  "@photoYours": {
+    "description": "Spoken label of your own photo."
+  },
+  "photoFromGallery": "Choose from gallery",
+  "@photoFromGallery": {
+    "description": "Photo source option."
+  },
+  "photoFromCamera": "Take a photo",
+  "@photoFromCamera": {
+    "description": "Photo source option."
+  },
+  "photoRemove": "Remove photo",
+  "@photoRemove": {
+    "description": "Option to delete the photo."
+  },
+  "photoFailed": "Couldn't use that photo.",
+  "@photoFailed": {
+    "description": "Shown when a photo can't be processed or saved."
+  },
+  "photoCameraDenied": "Brisk needs the camera to take a photo.",
+  "@photoCameraDenied": {
+    "description": "Shown when camera permission is denied."
+  },
+  "photoOf": "Photo of {name}",
+  "@photoOf": {
+    "description": "Spoken label of another member's photo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -178,5 +178,13 @@
   "carColorNavy": "Azul marino",
   "carColorBeige": "Beige",
   "carColorBrown": "Marrón",
-  "carLookDescription": "{type} {color}"
+  "carLookDescription": "{type} {color}",
+  "photoHousehold": "Foto de la casa. Tócala para cambiarla.",
+  "photoYours": "Tu foto. Tócala para cambiarla.",
+  "photoFromGallery": "Elegir de la galería",
+  "photoFromCamera": "Tomar una foto",
+  "photoRemove": "Quitar foto",
+  "photoFailed": "No se pudo usar esa foto.",
+  "photoCameraDenied": "Brisk necesita la cámara para tomar la foto.",
+  "photoOf": "Foto de {name}"
 }

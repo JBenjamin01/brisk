@@ -4,6 +4,7 @@ import 'package:brisk/src/core/exceptions.dart';
 import 'package:brisk/src/features/household/domain/household.dart';
 import 'package:brisk/src/features/household/domain/household_repository.dart';
 import 'package:brisk/src/features/household/domain/join_code.dart';
+import 'package:brisk/src/features/household/domain/photo_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// [HouseholdRepository] backed by Firestore, acting as user [uid].
@@ -123,8 +124,15 @@ final class FirestoreHouseholdRepository implements HouseholdRepository {
       );
 
   @override
-  Future<void> leave(String householdId) =>
-      _guard(_members(householdId).doc(uid).delete());
+  Future<void> leave(String householdId) => _guard(
+    (_db.batch()
+          ..delete(_members(householdId).doc(uid))
+          // Your photo leaves with you.
+          ..delete(
+            _db.doc('households/$householdId/photos/${PhotoIds.member(uid)}'),
+          ))
+        .commit(),
+  );
 
   /// A code that no household is using right now.
   Future<String> _freshCode() async {
