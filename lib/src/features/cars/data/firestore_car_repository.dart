@@ -104,8 +104,13 @@ final class FirestoreCarRepository implements CarRepository {
   Future<void> deleteCar(String carId) async {
     await _requireCar(carId);
     final starts = await _starts(carId).get();
+    // The car's maintenance log lives in a household-level collection.
+    final services = await _db
+        .collection('households/$householdId/services')
+        .where('carId', isEqualTo: carId)
+        .get();
     final batch = _db.batch();
-    for (final doc in starts.docs) {
+    for (final doc in [...starts.docs, ...services.docs]) {
       batch.delete(doc.reference);
     }
     batch.delete(_cars.doc(carId));

@@ -34,7 +34,7 @@ abstract interface class CarRepository {
     CarColor? color,
   });
 
-  /// Deletes the car and its history.
+  /// Deletes the car, its history and its maintenance log.
   Future<void> deleteCar(String carId);
 
   /// Records a start at [at] (may be in the past). The car's last start only

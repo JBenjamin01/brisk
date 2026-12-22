@@ -637,5 +637,60 @@
         "type": "String"
       }
     }
-  }
+  },
+  "serviceFuel": "Fuel",
+  "serviceOil": "Oil change",
+  "serviceBrakeFluid": "Brake fluid",
+  "serviceCoolant": "Coolant",
+  "serviceTires": "Tires",
+  "serviceBattery": "Battery",
+  "serviceWash": "Wash",
+  "serviceInspection": "Inspection",
+  "serviceOther": "Other",
+  "serviceKm": "{km} km",
+  "@serviceKm": {
+    "description": "Odometer reading, already formatted with thousands separators.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "maintenanceTitle": "Maintenance",
+  "@maintenanceTitle": {
+    "description": "Title of the maintenance section and screen (fuel, oil, brakes...)."
+  },
+  "maintenanceEmpty": "Nothing logged yet. Record fuel, oil changes and other services to keep track of them.",
+  "actionLogService": "Log service",
+  "actionMaintenanceLog": "See all",
+  "@actionMaintenanceLog": {
+    "description": "Button that opens the full maintenance log of a car."
+  },
+  "actionDeleteService": "Delete entry",
+  "serviceFormTitle": "Log service",
+  "serviceFormToday": "Today",
+  "@serviceFormToday": {
+    "description": "Date button of the service form when the date is today."
+  },
+  "serviceFormOdometer": "Odometer (optional)",
+  "serviceFormOdometerInvalid": "Enter the kilometers shown",
+  "serviceFormCost": "Cost (optional)",
+  "serviceFormCostInvalid": "Enter an amount like 120 or 120.50",
+  "serviceFormNote": "Note (optional)",
+  "serviceFormWhat": "What was done?",
+  "@serviceFormWhat": {
+    "description": "Note label when the kind is Other: the note is then required."
+  },
+  "serviceFormWhatEmpty": "Describe what was done",
+  "serviceFormNoteHint": "Workshop, brand, liters...",
+  "serviceLogged": "Saved: {kind}",
+  "@serviceLogged": {
+    "description": "Snackbar after logging a service.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceDeleted": "Entry deleted"
 }

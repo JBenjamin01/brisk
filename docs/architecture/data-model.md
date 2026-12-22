@@ -19,6 +19,18 @@ households/{householdId}
 │     updatedAt: timestamp
 │     updatedBy: uid
 │
+├─ services/{serviceId}       # maintenance log of every car (since 1.4.0)
+│     carId: string
+│     kind: string             # fuel | oil | brakeFluid | coolant | tires | battery | wash |
+│                              # inspection | other
+│     doneAt: timestamp
+│     odometerKm: int | null   # 0–2,000,000
+│     cost: number | null      # 0–10,000,000, no currency
+│     note: string | null      # 1–200 chars; required by the app for "other"
+│     by: string               # display name
+│     uid: string
+│     recordedAt: timestamp
+│
 └─ cars/{carId}
    │  name: string             # 1–40 chars
    │  intervalDays: int        # 1–60
@@ -46,6 +58,11 @@ joinCodes/{code}
   is 20–60 KiB, well under the 1 MiB document limit, and syncs offline like everything else. They sit
   in their own documents so listing members or the household never downloads them. Leaving a
   household deletes your photo in the same batch.
+
+- **`services` is one household-level collection, not a sub-collection per car.** A single
+  listener gives the car screens and, later, the maintenance reminders everything they need, without
+  one query per car or a composite index. A family logs a few entries a month, so the whole log stays
+  small. Entries are immutable: a mistake is deleted (with undo) and logged again.
 
 - **`type` and `color` are names, not pixels.** The app draws the silhouette and maps each color name to
   a shade, so the look can be refined without migrating data. Both are optional, so cars written by
@@ -77,6 +94,17 @@ class StartRecord {
   final String startedBy;
 }
 
+class ServiceRecord {
+  final String id;
+  final String carId;
+  final ServiceKind kind;
+  final DateTime doneAt;
+  final String by;
+  final int? odometerKm;
+  final double? cost;
+  final String? note;
+}
+
 enum CarUrgency { overdue, dueToday, upcoming, neverStarted }
 ```
 
@@ -88,7 +116,8 @@ enum CarUrgency { overdue, dueToday, upcoming, neverStarted }
 |---|---|
 | Record start | Batch: create `starts/{id}`; update car `lastStartedAt`, `lastStartedBy`, `lastStartId` **only if newer** than the current value. |
 | Undo start | Batch: delete `starts/{id}`; restore the car's previous `last*` fields. |
-| Delete car | Delete `starts` documents, then the car. |
+| Delete car | Batch: delete the car's `starts` and `services` documents, then the car. |
+| Log service | Create `services/{id}`. Undo of a delete writes it back with the same id. |
 | Rotate code | Batch: delete old `joinCodes/{old}`, create `joinCodes/{new}`, update household `joinCode`. |
 
 ## Local storage (device only)

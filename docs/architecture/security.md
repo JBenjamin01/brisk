@@ -41,6 +41,8 @@ households/{hid}/photos/{id}
 
 households/{hid}/cars/{carId}            read/write: isMember(hid) + schema validation
 households/{hid}/cars/{carId}/starts/{s} read/create/delete: isMember(hid); uid == request.auth.uid
+households/{hid}/services/{s}            read/create/delete: isMember(hid); uid == request.auth.uid;
+                                         car must exist; known kind; values in range; never updated
 ```
 
 The full rules live in `firestore.rules` and are covered by emulator tests in `firestore-tests/`.
@@ -50,5 +52,6 @@ The full rules live in `firestore.rules` and are covered by emulator tests in `f
 Only a self-chosen display name and, if the person adds them, small profile photos are stored. No
 email, phone number, contacts or location. Photos are re-encoded on the phone before upload, which drops
 their metadata (camera, GPS); only the household's members can read them, and leaving the household
-deletes your own.
+deletes your own. Maintenance entries hold dates, odometer readings, costs and notes about the
+household's cars, readable only by its members.
 Anonymous accounts are per device; reinstalling the app means joining again with the code.

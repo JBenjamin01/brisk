@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:brisk/src/app/routes.dart';
 import 'package:brisk/src/core/providers.dart';
 import 'package:brisk/src/features/cars/domain/car.dart';
 import 'package:brisk/src/features/cars/domain/car_schedule.dart';
@@ -12,11 +13,14 @@ import 'package:brisk/src/features/cars/presentation/formatters.dart';
 import 'package:brisk/src/features/cars/presentation/record_start_flow.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/car_card.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/car_silhouette.dart';
+import 'package:brisk/src/features/maintenance/presentation/maintenance_flow.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Detail of one car: status, back-dated starts, history, edit and delete.
+/// Detail of one car: status, back-dated starts, maintenance, history, edit
+/// and delete.
 class CarDetailScreen extends ConsumerWidget {
   const new({required this.carId, super.key});
 
@@ -97,6 +101,36 @@ class _CarDetail extends ConsumerWidget {
             onPressed: () => recordPastStart(context, ref, car, now),
             icon: const Icon(Icons.history),
             label: Text(l10n.actionRecordPastStart),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            l10n.maintenanceTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  key: const Key('car.logService'),
+                  onPressed: () => unawaited(
+                    logService(context, ref, carId: car.id, now: now),
+                  ),
+                  icon: const Icon(Icons.build_outlined),
+                  label: Text(l10n.actionLogService),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('car.maintenance'),
+                  onPressed: () =>
+                      unawaited(context.push(Routes.carMaintenance(car.id))),
+                  icon: const Icon(Icons.list_alt),
+                  label: Text(l10n.actionMaintenanceLog),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 24),
           Text(
