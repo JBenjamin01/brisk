@@ -1,5 +1,6 @@
 import 'package:brisk/src/core/exceptions.dart';
 import 'package:brisk/src/features/cars/data/firestore_car_repository.dart';
+import 'package:brisk/src/features/cars/domain/car_look.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,6 +29,36 @@ void main() {
     final cars = await repo.watchCars().first;
     expect(cars.single.name, 'Gray pickup');
     expect((await repo.fetchCars()).single.id, car.id);
+  });
+
+  test('stores the type and color, and updates them', () async {
+    final car = await repo.addCar(
+      name: 'Pickup',
+      intervalDays: 3,
+      type: CarType.pickup,
+      color: CarColor.red,
+    );
+    final data = (await db.doc('households/h1/cars/${car.id}').get()).data()!;
+    expect(data['type'], 'pickup');
+    expect(data['color'], 'red');
+
+    await repo.updateCar(car.id, color: CarColor.navy);
+    final updated = (await repo.watchCars().first).single;
+    expect(updated.type, CarType.pickup);
+    expect(updated.color, CarColor.navy);
+  });
+
+  test('cars from before 1.3.0 get the default look', () async {
+    await db.doc('households/h1/cars/old').set({
+      'name': 'Old',
+      'intervalDays': 3,
+      'lastStartedAt': null,
+      'lastStartedBy': null,
+      'lastStartId': null,
+    });
+    final car = (await repo.fetchCars()).single;
+    expect(car.type, CarType.sedan);
+    expect(car.color, CarColor.silver);
   });
 
   test('validates input before writing', () {

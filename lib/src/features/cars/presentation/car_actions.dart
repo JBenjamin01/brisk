@@ -28,11 +28,21 @@ final class CarActions {
   Future<StartRecord> startAt(String carId, DateTime at) =>
       _repository.recordStart(carId, at: at, by: _memberName()?.trim() ?? '');
 
-  Future<Car> addCar(CarFormResult form) =>
-      _repository.addCar(name: form.name, intervalDays: form.intervalDays);
+  Future<Car> addCar(CarFormResult form) => _repository.addCar(
+    name: form.name,
+    intervalDays: form.intervalDays,
+    type: form.type,
+    color: form.color,
+  );
 
-  Future<void> updateCar(String carId, CarFormResult form) => _repository
-      .updateCar(carId, name: form.name, intervalDays: form.intervalDays);
+  Future<void> updateCar(String carId, CarFormResult form) =>
+      _repository.updateCar(
+        carId,
+        name: form.name,
+        intervalDays: form.intervalDays,
+        type: form.type,
+        color: form.color,
+      );
 
   Future<void> deleteCar(String carId) => _repository.deleteCar(carId);
 
