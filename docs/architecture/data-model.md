@@ -31,6 +31,13 @@ households/{householdId}
 │     uid: string
 │     recordedAt: timestamp
 │
+├─ servicePlans/{carId_kind}  # maintenance reminder of a car and kind (since 1.4.0)
+│     carId: string
+│     kind: string
+│     everyMonths: int | null  # 1–60
+│     everyKm: int | null      # 100–100,000; at least one of the two
+│     updatedAt: timestamp
+│
 └─ cars/{carId}
    │  name: string             # 1–40 chars
    │  intervalDays: int        # 1–60
@@ -63,6 +70,10 @@ joinCodes/{code}
   listener gives the car screens and, later, the maintenance reminders everything they need, without
   one query per car or a composite index. A family logs a few entries a month, so the whole log stays
   small. Entries are immutable: a mistake is deleted (with undo) and logged again.
+- **Plans are counted from the log, not stored as due dates.** A plan only keeps its intervals; the
+  next due day and the kilometers left are computed from the latest entry of that kind and the car's
+  highest odometer reading. Logging or deleting an entry moves the due date without touching the plan.
+  The id `carId_kind` keeps one plan per car and kind.
 
 - **`type` and `color` are names, not pixels.** The app draws the silhouette and maps each color name to
   a shade, so the look can be refined without migrating data. Both are optional, so cars written by
@@ -116,7 +127,8 @@ enum CarUrgency { overdue, dueToday, upcoming, neverStarted }
 |---|---|
 | Record start | Batch: create `starts/{id}`; update car `lastStartedAt`, `lastStartedBy`, `lastStartId` **only if newer** than the current value. |
 | Undo start | Batch: delete `starts/{id}`; restore the car's previous `last*` fields. |
-| Delete car | Batch: delete the car's `starts` and `services` documents, then the car. |
+| Delete car | Batch: delete the car's `starts`, `services` and `servicePlans` documents, then the car. |
+| Set reminder | Set `servicePlans/{carId_kind}` (create or replace); removing it deletes the document. |
 | Log service | Create `services/{id}`. Undo of a delete writes it back with the same id. |
 | Rotate code | Batch: delete old `joinCodes/{old}`, create `joinCodes/{new}`, update household `joinCode`. |
 

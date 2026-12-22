@@ -28,7 +28,8 @@ sequenceDiagram
 2. **Applying a plan** cancels previously scheduled ids and schedules the new set with
    `flutter_local_notifications` (`zonedSchedule`, exact-while-idle when permitted, inexact otherwise).
 3. **Triggers:** every cars snapshot while the app runs, app start, device boot, and a periodic
-   WorkManager task (~2 h) that signs in, reads the household's cars once and re-applies the plan.
+   WorkManager task (~2 h) that signs in, reads the household's cars and maintenance plans once and
+   re-applies the plan. If the maintenance log cannot be read, car reminders still go out.
 
 ## Kinds
 
@@ -37,6 +38,7 @@ sequenceDiagram
 | `upcoming` | Optional heads-up the day before the due day, at the reminder time. Off by default. |
 | `due` | Due day at the reminder time (default 08:00). Never-started cars count as due from today. |
 | `overdue` | Every following day at the reminder time while the car stays overdue. |
+| `service` | A maintenance plan's due day (last time done + N months), once, at the reminder time. No buttons. |
 
 Each car gets one reminder per day, starting on the first day that needs action and covering three more
 days, so reminders keep coming even if the app is not opened.
@@ -44,6 +46,10 @@ days, so reminders keep coming even if the app is not opened.
 Only future moments are planned. A reminder whose time already passed today is **not** fired late,
 because the plan is re-applied on every app start and a catch-up rule would notify again each time;
 the home screen already shows the car as pending.
+
+Maintenance plans by distance are not notified: the odometer only moves when someone logs an entry,
+so the car detail shows them as due instead. A maintenance due day that passed is not repeated either;
+the car detail keeps showing it as due until the service is logged.
 
 Notification ids are a stable 31-bit FNV-1a hash of `carId` and the calendar day, so re-applying the
 same plan replaces notifications instead of duplicating them.
