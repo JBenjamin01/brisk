@@ -148,5 +148,13 @@
   "actionShareInvite": "Compartir invitación",
   "inviteMessage": "Únete a nuestra casa «{household}» en Brisk para ver cuándo toca prender cada auto: {link}\n\nO escribe el código {code} en la app.",
   "inviteSubject": "Invitación a {household} en Brisk",
-  "shareFailed": "No se pudo abrir el menú para compartir."
+  "shareFailed": "No se pudo abrir el menú para compartir.",
+  "actionShowQr": "Código QR",
+  "actionClose": "Cerrar",
+  "inviteQrHint": "Escanéalo con la cámara del celular o en Brisk: Unirme → escanear.",
+  "actionScanQr": "Escanear código QR",
+  "scanQrTitle": "Escanea la invitación",
+  "scanQrHint": "Apunta la cámara al código QR del otro celular.",
+  "scanQrNotInvite": "Ese código QR no es una invitación de Brisk.",
+  "scanQrNoCamera": "Brisk no puede usar la cámara. Puedes escribir el código."
 }

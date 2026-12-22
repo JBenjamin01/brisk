@@ -170,4 +170,18 @@ void main() {
     );
     expect(sharer.subject, 'Invitación a Casa Norte en Brisk');
   });
+
+  testWidgets('shows the invitation as a QR code', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('household.showQr')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('household.qr')), findsOneWidget);
+    expect(find.textContaining('Unirme → escanear'), findsOneWidget);
+
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('household.qr')), findsNothing);
+  });
 }
