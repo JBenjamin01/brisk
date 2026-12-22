@@ -14,6 +14,11 @@ households/{householdId}
 │     joinCode: string         # code used to join (validated by rules)
 │     joinedAt: timestamp
 │
+├─ photos/{photoId}           # "household" or "member_<uid>" (since 1.3.0)
+│     data: bytes              # square JPEG, 320 px, at most 100 KiB
+│     updatedAt: timestamp
+│     updatedBy: uid
+│
 └─ cars/{carId}
    │  name: string             # 1–40 chars
    │  intervalDays: int        # 1–60
@@ -36,6 +41,11 @@ joinCodes/{code}
 ```
 
 ### Why this shape
+
+- **Photos live in Firestore, not Cloud Storage.** Storage needs the paid Blaze plan; a 320 px JPEG
+  is 20–60 KiB, well under the 1 MiB document limit, and syncs offline like everything else. They sit
+  in their own documents so listing members or the household never downloads them. Leaving a
+  household deletes your photo in the same batch.
 
 - **`type` and `color` are names, not pixels.** The app draws the silhouette and maps each color name to
   a shade, so the look can be refined without migrating data. Both are optional, so cars written by
