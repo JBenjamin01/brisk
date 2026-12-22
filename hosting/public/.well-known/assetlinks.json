@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jbenjamin01.brisk",
+      "sha256_cert_fingerprints": [
+        "63:64:08:E6:96:2E:64:A2:B5:15:80:16:DB:16:DC:40:83:D3:CD:27:7A:76:7D:01:EF:2C:B1:53:D2:74:48:63"
+      ]
+    }
+  }
+]
