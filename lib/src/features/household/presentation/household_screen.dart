@@ -1,7 +1,9 @@
 import 'package:brisk/src/core/firebase/firebase_providers.dart';
+import 'package:brisk/src/core/share.dart';
 import 'package:brisk/src/features/household/application/current_household.dart';
 import 'package:brisk/src/features/household/application/household_actions.dart';
 import 'package:brisk/src/features/household/domain/household.dart';
+import 'package:brisk/src/features/household/domain/invite_link.dart';
 import 'package:brisk/src/features/household/domain/join_code.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +58,7 @@ class _Content extends ConsumerWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
-        _CodeCard(code: household.joinCode),
+        _CodeCard(household: household),
         const SizedBox(height: 24),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -108,9 +110,11 @@ class _Content extends ConsumerWidget {
 }
 
 class _CodeCard extends ConsumerWidget {
-  const new({required this.code});
+  const new({required this.household});
 
-  final String code;
+  final Household household;
+
+  String get code => household.joinCode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -147,6 +151,12 @@ class _CodeCard extends ConsumerWidget {
               runSpacing: 8,
               alignment: WrapAlignment.center,
               children: [
+                FilledButton.icon(
+                  key: const Key('household.share'),
+                  onPressed: () => _share(context, ref),
+                  icon: const Icon(Icons.share),
+                  label: Text(l10n.actionShareInvite),
+                ),
                 FilledButton.tonalIcon(
                   onPressed: () => _copy(context),
                   icon: const Icon(Icons.copy),
@@ -163,6 +173,25 @@ class _CodeCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _share(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(textSharerProvider)
+          .share(
+            l10n.inviteMessage(
+              household.name,
+              InviteLink.forCode(code).toString(),
+              JoinCode.format(code),
+            ),
+            subject: l10n.inviteSubject(household.name),
+          );
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.shareFailed)));
+    }
   }
 
   Future<void> _copy(BuildContext context) async {

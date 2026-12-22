@@ -144,5 +144,9 @@
   "reminderAlarmChannelDescription": "Recordatorios en modo alarma",
   "settingsStartSound": "Sonido al prender",
   "startSoundEngine": "Motor",
-  "startSoundOff": "Sin sonido"
+  "startSoundOff": "Sin sonido",
+  "actionShareInvite": "Compartir invitación",
+  "inviteMessage": "Únete a nuestra casa «{household}» en Brisk para ver cuándo toca prender cada auto: {link}\n\nO escribe el código {code} en la app.",
+  "inviteSubject": "Invitación a {household} en Brisk",
+  "shareFailed": "No se pudo abrir el menú para compartir."
 }

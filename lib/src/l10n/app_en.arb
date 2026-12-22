@@ -440,5 +440,37 @@
   "startSoundOff": "No sound",
   "@startSoundOff": {
     "description": "Start sound option: silence, only a vibration."
+  },
+  "actionShareInvite": "Share invitation",
+  "@actionShareInvite": {
+    "description": "Button: share an invitation link to the household."
+  },
+  "inviteMessage": "Join our household \"{household}\" on Brisk to see when each car needs starting: {link}\n\nOr type the code {code} in the app.",
+  "@inviteMessage": {
+    "description": "Text shared to invite someone; {link} opens the app or the install page.",
+    "placeholders": {
+      "household": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteSubject": "Invitation to {household} on Brisk",
+  "@inviteSubject": {
+    "description": "Subject of the shared invitation (email).",
+    "placeholders": {
+      "household": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFailed": "Couldn't open the share menu.",
+  "@shareFailed": {
+    "description": "Shown when sharing fails."
   }
 }

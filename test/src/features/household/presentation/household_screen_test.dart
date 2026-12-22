@@ -1,5 +1,6 @@
 import 'package:brisk/src/core/firebase/firebase_providers.dart';
 import 'package:brisk/src/core/ids.dart';
+import 'package:brisk/src/core/share.dart';
 import 'package:brisk/src/features/household/application/session_controller.dart';
 import 'package:brisk/src/features/household/data/household_providers.dart';
 import 'package:brisk/src/features/household/data/in_memory_household_repository.dart';
@@ -17,7 +18,22 @@ final class _FixedIds implements IdGenerator {
   String next() => testSession.householdId!;
 }
 
+final class _FakeSharer implements TextSharer {
+  String? text;
+  String? subject;
+
+  @override
+  Future<void> share(String text, {String? subject}) async {
+    this.text = text;
+    this.subject = subject;
+  }
+}
+
 void main() {
+  late _FakeSharer sharer;
+
+  setUp(() => sharer = _FakeSharer());
+
   late InMemoryHouseholdBackend backend;
   late InMemoryHouseholdRepository mine;
   late Household household;
@@ -42,6 +58,7 @@ void main() {
       overrides: [
         currentUidProvider.overrideWith((ref) async => 'uid-me'),
         householdRepositoryProvider.overrideWithValue(mine),
+        textSharerProvider.overrideWithValue(sharer),
       ],
     );
     await tester.pumpAndSettle();
@@ -126,6 +143,8 @@ void main() {
   testWidgets('leaving asks first and clears the session', (tester) async {
     final container = await pump(tester);
 
+    await tester.ensureVisible(find.text('Salir de la casa'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Salir de la casa'));
     await tester.pumpAndSettle();
     expect(find.text('¿Salir de Casa Norte?'), findsOneWidget);
@@ -134,5 +153,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(currentHouseholdIdProvider), isNull);
+  });
+
+  testWidgets('shares an invitation link with the code', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('household.share')));
+    await tester.pump();
+
+    final code = household.joinCode;
+    expect(sharer.text, contains('https://brisk-7a0e7.web.app/join/$code'));
+    expect(sharer.text, contains('Casa Norte'));
+    expect(
+      sharer.text,
+      contains('${code.substring(0, 4)}-${code.substring(4)}'),
+    );
+    expect(sharer.subject, 'Invitación a Casa Norte en Brisk');
   });
 }
