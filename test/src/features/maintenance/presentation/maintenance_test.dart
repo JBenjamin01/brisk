@@ -1,6 +1,7 @@
 import 'package:brisk/src/features/cars/domain/car.dart';
 import 'package:brisk/src/features/cars/presentation/car_detail_screen.dart';
 import 'package:brisk/src/features/maintenance/data/in_memory_maintenance_repository.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/maintenance/domain/service_record.dart';
 import 'package:brisk/src/features/maintenance/presentation/maintenance_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -253,4 +254,130 @@ void main() {
       expect(kinds, [ServiceKind.oil, ServiceKind.oil]);
     });
   });
+
+  group('reminders', () {
+    // Oil last changed on 12 March at 45,300 km (see `record`).
+    const oilPlan = ServicePlan(
+      carId: 's',
+      kind: ServiceKind.oil,
+      everyMonths: 6,
+      everyKm: 5000,
+    );
+
+    testWidgets('set from the log of a kind, with where it stands', (
+      tester,
+    ) async {
+      final maintenance = InMemoryMaintenanceRepository(seed: [record('oil')]);
+      await tester.pumpApp(
+        const MaintenanceScreen(carId: 's', kind: ServiceKind.oil),
+        cars: [sedan],
+        maintenance: maintenance,
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Sin recordatorio'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('maintenance.plan.set')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('planForm.submit')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Completa los meses, los kilómetros o ambos.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byKey(const Key('planForm.months')), '61');
+      await tester.tap(find.byKey(const Key('planForm.submit')));
+      await tester.pumpAndSettle();
+      expect(find.text('De 1 a 60 meses'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('planForm.months')), '6');
+      await tester.enterText(find.byKey(const Key('planForm.km')), '5000');
+      await tester.tap(find.byKey(const Key('planForm.submit')));
+      await tester.pumpAndSettle();
+
+      expect(await maintenance.fetchPlans(), [oilPlan]);
+      expect(find.text('Cada 6 meses o 5.000 km'), findsOneWidget);
+      expect(find.text('En 94 días o 5.000 km'), findsOneWidget);
+      expect(find.text('Próximo: 12 sept 2026'), findsOneWidget);
+    });
+
+    testWidgets('can be changed and removed', (tester) async {
+      final maintenance = InMemoryMaintenanceRepository(
+        seed: [record('oil')],
+        plans: [oilPlan],
+      );
+      await tester.pumpApp(
+        const MaintenanceScreen(carId: 's', kind: ServiceKind.oil),
+        cars: [sedan],
+        maintenance: maintenance,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('maintenance.plan.edit')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('planForm.km')), '');
+      await tester.tap(find.byKey(const Key('planForm.submit')));
+      await tester.pumpAndSettle();
+      expect(find.text('Cada 6 meses'), findsOneWidget);
+      expect(find.text('En 94 días'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('maintenance.plan.edit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('planForm.remove')));
+      await tester.pumpAndSettle();
+      expect(await maintenance.fetchPlans(), isEmpty);
+      expect(find.textContaining('Sin recordatorio'), findsOneWidget);
+    });
+
+    testWidgets('the car detail flags what is due', (tester) async {
+      await tester.pumpApp(
+        const CarDetailScreen(carId: 's'),
+        cars: [sedan],
+        maintenance: InMemoryMaintenanceRepository(
+          seed: [
+            record('oil'),
+            record(
+              'fuel',
+              kind: ServiceKind.fuel,
+              doneAt: DateTime(2026, 6, 9, 12),
+            ).copyWithKm(50400),
+          ],
+          plans: const [
+            oilPlan,
+            ServicePlan(carId: 's', kind: ServiceKind.tires, everyMonths: 12),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('glance.oil')),
+          matching: find.text('Toca ya'),
+        ),
+        findsOneWidget,
+      );
+      // A reminder of a kind never logged still shows, inviting to log it.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('glance.tires')),
+          matching: find.text('Regístralo una vez para empezar a contar'),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+}
+
+extension on ServiceRecord {
+  ServiceRecord copyWithKm(int km) => ServiceRecord(
+    id: id,
+    carId: carId,
+    kind: kind,
+    doneAt: doneAt,
+    by: by,
+    odometerKm: km,
+    cost: cost,
+    note: note,
+  );
 }

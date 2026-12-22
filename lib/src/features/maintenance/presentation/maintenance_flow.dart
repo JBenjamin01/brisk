@@ -1,5 +1,7 @@
 import 'package:brisk/src/features/maintenance/application/maintenance_providers.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/maintenance/domain/service_record.dart';
+import 'package:brisk/src/features/maintenance/presentation/plan_sheet.dart';
 import 'package:brisk/src/features/maintenance/presentation/service_form_sheet.dart';
 import 'package:brisk/src/features/maintenance/presentation/service_labels.dart';
 import 'package:brisk/src/l10n/l10n.dart';
@@ -52,6 +54,35 @@ Future<void> deleteService(
           ),
         ),
       );
+  } on Exception {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.errorSaving)));
+  }
+}
+
+/// Opens the reminder sheet of [kind] for [carId] and saves the choice.
+Future<void> editPlan(
+  BuildContext context,
+  WidgetRef ref, {
+  required String carId,
+  required ServiceKind kind,
+  ServicePlan? current,
+}) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final result = await showPlanSheet(
+    context,
+    carId: carId,
+    kind: kind,
+    current: current,
+  );
+  if (result == null) return;
+  final actions = ref.read(maintenanceActionsProvider);
+  try {
+    if (result.plan case final plan?) {
+      await actions.savePlan(plan);
+    } else {
+      await actions.removePlan(carId, kind);
+    }
   } on Exception {
     messenger.showSnackBar(SnackBar(content: Text(l10n.errorSaving)));
   }
