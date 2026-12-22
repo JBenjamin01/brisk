@@ -14,6 +14,7 @@ import 'package:brisk/src/features/cars/presentation/record_start_flow.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/car_card.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/car_silhouette.dart';
 import 'package:brisk/src/features/maintenance/presentation/maintenance_flow.dart';
+import 'package:brisk/src/features/maintenance/presentation/maintenance_glance.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -107,6 +108,7 @@ class _CarDetail extends ConsumerWidget {
             l10n.maintenanceTitle,
             style: Theme.of(context).textTheme.titleMedium,
           ),
+          MaintenanceGlance(carId: car.id, now: now),
           const SizedBox(height: 8),
           Row(
             children: [

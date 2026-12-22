@@ -213,5 +213,13 @@
   "serviceFormWhatEmpty": "Describe qué se hizo",
   "serviceFormNoteHint": "Taller, marca, litros...",
   "serviceLogged": "Guardado: {kind}",
-  "serviceDeleted": "Registro borrado"
+  "serviceDeleted": "Registro borrado",
+  "maintenanceFilterAll": "Todo",
+  "maintenanceKindEmpty": "No hay registros de {kind}.",
+  "maintenanceNothingYet": "Aún no hay nada registrado.",
+  "maintenanceOdometer": "Kilometraje: {km}",
+  "elapsedToday": "Hoy",
+  "elapsedDays": "{count, plural, =1{Ayer} other{Hace {count} días}}",
+  "elapsedMonths": "{count, plural, =1{Hace 1 mes} other{Hace {count} meses}}",
+  "elapsedYears": "{count, plural, =1{Hace 1 año} other{Hace {count} años}}"
 }
