@@ -38,8 +38,8 @@ remembers who started which one, or when. Brisk keeps that answer in one shared 
   the same cars and who started them, in real time.
 - **Reminders that just work.** A notification on the day a car is due, at the time you choose, even when
   the app is closed. They update when someone else starts the car.
-- **Invite with a link.** Share an invitation through WhatsApp or any app; it opens Brisk with the code
-  filled in, or a page explaining how to install it.
+- **Invite with a link or a QR code.** Share an invitation through WhatsApp or any app, or show a QR code
+  to scan; it opens Brisk with the code filled in, or a page explaining how to install it.
 - **No accounts.** Anonymous sign-in; the household code is the only thing you share.
 - **Spanish and English**, light and dark theme: follow the phone or pick them in Settings.
 - **Your sound, your vibration.** A car-key chirp by default, other bundled sounds or one from your files;

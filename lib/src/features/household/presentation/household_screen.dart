@@ -5,6 +5,7 @@ import 'package:brisk/src/features/household/application/household_actions.dart'
 import 'package:brisk/src/features/household/domain/household.dart';
 import 'package:brisk/src/features/household/domain/invite_link.dart';
 import 'package:brisk/src/features/household/domain/join_code.dart';
+import 'package:brisk/src/features/household/presentation/invite_qr.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,6 +157,12 @@ class _CodeCard extends ConsumerWidget {
                   onPressed: () => _share(context, ref),
                   icon: const Icon(Icons.share),
                   label: Text(l10n.actionShareInvite),
+                ),
+                FilledButton.tonalIcon(
+                  key: const Key('household.showQr'),
+                  onPressed: () => showInviteQr(context, household),
+                  icon: const Icon(Icons.qr_code_2),
+                  label: Text(l10n.actionShowQr),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: () => _copy(context),

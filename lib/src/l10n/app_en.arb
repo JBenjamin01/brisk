@@ -472,5 +472,37 @@
   "shareFailed": "Couldn't open the share menu.",
   "@shareFailed": {
     "description": "Shown when sharing fails."
+  },
+  "actionShowQr": "QR code",
+  "@actionShowQr": {
+    "description": "Button: show the invitation as a QR code."
+  },
+  "actionClose": "Close",
+  "@actionClose": {
+    "description": "Button: close a dialog."
+  },
+  "inviteQrHint": "Scan it with the phone's camera, or in Brisk: Join → scan.",
+  "@inviteQrHint": {
+    "description": "Under the invitation QR code."
+  },
+  "actionScanQr": "Scan QR code",
+  "@actionScanQr": {
+    "description": "Button next to the code field: scan an invitation QR code."
+  },
+  "scanQrTitle": "Scan the invitation",
+  "@scanQrTitle": {
+    "description": "Title of the QR scanner screen."
+  },
+  "scanQrHint": "Point the camera at the QR code on the other phone.",
+  "@scanQrHint": {
+    "description": "Help on the QR scanner screen."
+  },
+  "scanQrNotInvite": "That QR code isn't a Brisk invitation.",
+  "@scanQrNotInvite": {
+    "description": "Shown when the scanned QR code is not an invitation."
+  },
+  "scanQrNoCamera": "Brisk can't use the camera. You can type the code instead.",
+  "@scanQrNoCamera": {
+    "description": "Shown when the camera is unavailable or not allowed."
   }
 }

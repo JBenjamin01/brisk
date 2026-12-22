@@ -10,6 +10,7 @@ import 'package:brisk/src/features/household/data/household_providers.dart';
 import 'package:brisk/src/features/household/data/in_memory_household_repository.dart';
 import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
+import 'package:brisk/src/features/household/presentation/scan_invite_screen.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/features/reminders/data/snooze_stores.dart';
@@ -41,6 +42,7 @@ void main() {
     bool settle = true,
     Locale? locale = const Locale('es'),
     AppPreferences preferences = AppPreferences.defaults,
+    String? scanned,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -65,6 +67,7 @@ void main() {
             FakeNotificationPermissions(),
           ),
           snoozeStoreProvider.overrideWithValue(InMemorySnoozeStore()),
+          inviteScannerProvider.overrideWithValue((context) async => scanned),
         ],
         child: BriskApp(locale: locale),
       ),
@@ -210,6 +213,39 @@ void main() {
 
     expect(find.text('Todavía no hay autos'), findsOneWidget);
     expect((await store.load()).householdId, household.id);
+  });
+
+  testWidgets('scanning an invitation fills in the code', (tester) async {
+    await boot(tester, scanned: 'K7P2QX9M');
+
+    await tester.tap(find.text('Unirme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboarding.scan')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('K7P2-QX9M'), findsOneWidget);
+  });
+
+  testWidgets('cancelling the scan leaves the code empty', (tester) async {
+    await boot(tester);
+
+    await tester.tap(find.text('Unirme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboarding.scan')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(
+              of: find.byKey(const Key('onboarding.code')),
+              matching: find.byType(TextField),
+            ),
+          )
+          .controller!
+          .text,
+      isEmpty,
+    );
   });
 
   group('invitation links', () {
