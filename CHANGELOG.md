@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- Invitation links: **Share invitation** on the household screen sends a link through WhatsApp or any
+  app. It opens Brisk with the join code filled in (Android App Links), or a web page with the code
+  and install steps when Brisk is not installed.
+- Invitation QR code on the household screen, and a scan button in the join form.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added
@@ -100,7 +109,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Material 3 light/dark theme with urgency colors.
 - Spanish and English localization; Spanish is the fallback.
 
-[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/JBenjamin01/brisk/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JBenjamin01/brisk/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/JBenjamin01/brisk/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/JBenjamin01/brisk/compare/v0.3.0...v0.4.0
