@@ -4,6 +4,7 @@ import 'package:brisk/src/features/cars/presentation/home_screen.dart';
 import 'package:brisk/src/features/household/application/session_controller.dart';
 import 'package:brisk/src/features/household/presentation/household_screen.dart';
 import 'package:brisk/src/features/household/presentation/onboarding_screen.dart';
+import 'package:brisk/src/features/maintenance/presentation/maintenance_screen.dart';
 import 'package:brisk/src/features/reminders/presentation/reminders_screen.dart';
 import 'package:brisk/src/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/widgets.dart';
@@ -62,6 +63,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.carPattern,
         builder: (context, state) =>
             CarDetailScreen(carId: state.pathParameters['carId']!),
+      ),
+      GoRoute(
+        path: Routes.carMaintenancePattern,
+        builder: (context, state) =>
+            MaintenanceScreen(carId: state.pathParameters['carId']!),
       ),
     ],
   );

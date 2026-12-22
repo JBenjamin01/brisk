@@ -111,6 +111,7 @@ void main() {
         () => repo.recordStart('s', at: DateTime(2026, 6, 9, 8), by: 'Ana'),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Ana'), 100);
 
       expect(find.text('Historial'), findsOneWidget);
       expect(find.text('Toca en 2 días'), findsOneWidget);
@@ -134,6 +135,10 @@ void main() {
         () => repo.recordStart('s', at: DateTime(2026, 6, 9, 8), by: 'Ana'),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byTooltip('Borrar este registro'),
+        100,
+      );
 
       await tester.tap(find.byTooltip('Borrar este registro'));
       await tester.pumpAndSettle();

@@ -9,6 +9,8 @@ import 'package:brisk/src/features/household/data/household_providers.dart';
 import 'package:brisk/src/features/household/data/in_memory_photo_repository.dart';
 import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
+import 'package:brisk/src/features/maintenance/application/maintenance_providers.dart';
+import 'package:brisk/src/features/maintenance/data/in_memory_maintenance_repository.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/features/reminders/data/snooze_stores.dart';
@@ -40,9 +42,12 @@ extension PumpApp on WidgetTester {
     Locale locale = const Locale('es'),
     List<Override> overrides = const [],
     FakeNotificationPermissions? permissions,
+    InMemoryMaintenanceRepository? maintenance,
   }) async {
     final repository = InMemoryCarRepository(seed: cars);
     addTearDown(repository.dispose);
+    final services = maintenance ?? InMemoryMaintenanceRepository();
+    addTearDown(services.dispose);
 
     await pumpWidget(
       ProviderScope(
@@ -63,6 +68,7 @@ extension PumpApp on WidgetTester {
           startSoundPlayerProvider.overrideWithValue(FakeStartSoundPlayer()),
           photoRepositoryProvider.overrideWithValue(InMemoryPhotoRepository()),
           photoPickerProvider.overrideWithValue(FakePhotoPicker()),
+          maintenanceRepositoryProvider.overrideWithValue(services),
           startSoundImporterProvider.overrideWithValue(
             FakeStartSoundImporter(),
           ),
