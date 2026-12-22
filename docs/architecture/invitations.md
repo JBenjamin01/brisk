@@ -39,5 +39,14 @@ flowchart TD
 - **What a link grants.** The same as the code: joining still goes through the Firestore rules, and
   rotating the code invalidates old links.
 
+## QR code
+
+**QR code** on the household screen shows the same link as a QR code, dark on white whatever the
+theme. A phone camera opens the link (so it works with or without Brisk installed). In Brisk, the
+scan button in the join code field opens the camera (`mobile_scanner`, QR only) and fills in the
+code as soon as it sees an invitation; it also accepts a QR holding only the code. The ML Kit model
+comes from Google Play services (`useUnbundled` in `android/gradle.properties`), which keeps it out
+of the APK. Without camera permission, the scanner says so and the code can still be typed.
+
 Deploy the page with `firebase deploy --only hosting`. If the release key ever changes, update the
 fingerprint in `assetlinks.json` (see [Releasing](../releasing.md)).
