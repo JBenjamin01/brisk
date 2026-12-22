@@ -453,3 +453,49 @@ describe('services', () => {
     await assertSucceeds(batch.commit());
   });
 });
+
+describe('service plans', () => {
+  beforeEach(seed);
+
+  const planDoc = (fs, id = 'car1_oil') => doc(fs, `households/${HOUSE}/servicePlans/${id}`);
+  const validPlan = (overrides = {}) => ({
+    carId: 'car1',
+    kind: 'oil',
+    everyMonths: 6,
+    everyKm: 5000,
+    updatedAt: serverTimestamp(),
+    ...overrides,
+  });
+
+  test('a member sets, changes and removes a plan', async () => {
+    const fs = db('ana');
+    await assertSucceeds(setDoc(planDoc(fs), validPlan()));
+    await assertSucceeds(setDoc(planDoc(fs), validPlan({ everyKm: null })));
+    await assertSucceeds(getDocs(collection(fs, `households/${HOUSE}/servicePlans`)));
+    await assertSucceeds(deleteDoc(planDoc(fs)));
+  });
+
+  test('rejects empty plans, wrong ids, unknown cars and out-of-range intervals', async () => {
+    const fs = db('ana');
+    for (const [id, bad] of [
+      ['car1_oil', { everyMonths: null, everyKm: null }],
+      ['car1_fuel', {}],
+      ['ghost_oil', { carId: 'ghost' }],
+      ['car1_nitro', { kind: 'nitro' }],
+      ['car1_oil', { everyMonths: 0 }],
+      ['car1_oil', { everyMonths: 61 }],
+      ['car1_oil', { everyKm: 99 }],
+      ['car1_oil', { everyKm: 100001 }],
+      ['car1_oil', { everyMonths: 1.5 }],
+      ['car1_oil', { extra: true }],
+    ]) {
+      await assertFails(setDoc(planDoc(fs, id), validPlan(bad)));
+    }
+  });
+
+  test('outsiders cannot read or write plans', async () => {
+    const fs = db('eve');
+    await assertFails(getDocs(collection(fs, `households/${HOUSE}/servicePlans`)));
+    await assertFails(setDoc(planDoc(fs), validPlan()));
+  });
+});
