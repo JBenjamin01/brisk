@@ -109,6 +109,38 @@ service cloud.firestore {
         allow delete: if isMember(householdId) && canChange();
       }
 
+      // ----------------------------------------------------------- services
+      // Maintenance log of every car of the household (fuel, oil...). Entries
+      // are never edited: a wrong one is deleted and logged again.
+      match /services/{serviceId} {
+        allow read: if isMember(householdId);
+
+        allow create: if isMember(householdId)
+          && onlyKeys(['carId', 'kind', 'doneAt', 'odometerKm', 'cost', 'note', 'by', 'uid', 'recordedAt'])
+          && request.resource.data.carId is string
+          && exists(/databases/$(database)/documents/households/$(householdId)/cars/$(request.resource.data.carId))
+          && request.resource.data.kind in ['fuel', 'oil', 'brakeFluid', 'coolant', 'tires', 'battery', 'wash', 'inspection', 'other']
+          && request.resource.data.doneAt is timestamp
+          && request.resource.data.doneAt <= request.time + duration.value(5, 'm')
+          && (request.resource.data.odometerKm == null
+              || (request.resource.data.odometerKm is int
+                  && request.resource.data.odometerKm >= 0
+                  && request.resource.data.odometerKm <= 2000000))
+          && (request.resource.data.cost == null
+              || (request.resource.data.cost is number
+                  && request.resource.data.cost >= 0
+                  && request.resource.data.cost <= 10000000))
+          && (request.resource.data.note == null
+              || validString(request.resource.data.note, 200))
+          && request.resource.data.by is string
+          && request.resource.data.by.size() <= 30
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.recordedAt == request.time;
+
+        allow delete: if isMember(householdId);
+        allow update: if false;
+      }
+
       // --------------------------------------------------------------- cars
       match /cars/{carId} {
         function validCar(car) {

@@ -384,3 +384,72 @@ describe('starts', () => {
     await assertFails(setDoc(startDoc(fs), validStart('eve')));
   });
 });
+
+describe('services', () => {
+  beforeEach(seed);
+
+  const serviceDoc = (fs, id = 'v1') => doc(fs, `households/${HOUSE}/services/${id}`);
+  const validService = (overrides = {}) => ({
+    carId: 'car1',
+    kind: 'oil',
+    doneAt: Timestamp.now(),
+    odometerKm: 45300,
+    cost: 120.5,
+    note: 'Taller Don Luis',
+    by: 'Ana',
+    uid: 'ana',
+    recordedAt: serverTimestamp(),
+    ...overrides,
+  });
+
+  test('a member logs a service, with or without the optional fields', async () => {
+    const fs = db('ana');
+    await assertSucceeds(setDoc(serviceDoc(fs), validService()));
+    await assertSucceeds(
+      setDoc(serviceDoc(fs, 'v2'), validService({ kind: 'fuel', odometerKm: null, cost: null, note: null })),
+    );
+    await assertSucceeds(getDocs(collection(fs, `households/${HOUSE}/services`)));
+  });
+
+  test('rejects unknown kinds, cars that do not exist and out-of-range values', async () => {
+    const fs = db('ana');
+    const tomorrow = Timestamp.fromMillis(Date.now() + 24 * 3600 * 1000);
+    for (const bad of [
+      { kind: 'nitro' },
+      { carId: 'ghost' },
+      { odometerKm: -1 },
+      { odometerKm: 12.5 },
+      { cost: -3 },
+      { cost: '120' },
+      { note: '' },
+      { note: 'x'.repeat(201) },
+      { doneAt: tomorrow },
+      { uid: 'luis' },
+      { extra: true },
+    ]) {
+      await assertFails(setDoc(serviceDoc(fs), validService(bad)));
+    }
+  });
+
+  test('entries are immutable but deletable by members', async () => {
+    const fs = db('ana');
+    await assertSucceeds(setDoc(serviceDoc(fs), validService()));
+    await assertFails(updateDoc(serviceDoc(fs), { cost: 1 }));
+    await assertSucceeds(deleteDoc(serviceDoc(fs)));
+  });
+
+  test('outsiders cannot read or write services', async () => {
+    const fs = db('eve');
+    await assertFails(getDocs(collection(fs, `households/${HOUSE}/services`)));
+    await assertFails(setDoc(serviceDoc(fs), validService({ uid: 'eve' })));
+  });
+
+  test('deleting a car takes its services in the same batch', async () => {
+    const fs = db('ana');
+    await assertSucceeds(setDoc(serviceDoc(fs), validService()));
+    const batch = writeBatch(fs);
+    batch.delete(serviceDoc(fs));
+    batch.delete(doc(fs, `households/${HOUSE}/cars/car1`));
+    await assertSucceeds(batch.commit());
+  });
+});
