@@ -17,6 +17,9 @@ households/{householdId}
 └─ cars/{carId}
    │  name: string             # 1–40 chars
    │  intervalDays: int        # 1–60
+   │  type: string?            # sedan | hatchback | suv | pickup | van | motorcycle (since 1.3.0)
+   │  color: string?           # white | silver | gray | black | red | wine | orange | yellow |
+   │                           # green | blue | navy | beige | brown (since 1.3.0)
    │  lastStartedAt: timestamp | null
    │  lastStartedBy: string | null      # display name, denormalized
    │  lastStartId: string | null
@@ -34,6 +37,10 @@ joinCodes/{code}
 
 ### Why this shape
 
+- **`type` and `color` are names, not pixels.** The app draws the silhouette and maps each color name to
+  a shade, so the look can be refined without migrating data. Both are optional, so cars written by
+  older versions keep working, and older versions ignore them.
+
 - **`starts` is a sub-collection, not an array.** History grows without bound; an array would
   eventually hit Firestore's 1 MiB document limit and forces read-modify-write on every start.
 - **`lastStartedAt` is denormalized on the car.** The home screen needs only the `cars` collection —
@@ -50,6 +57,8 @@ class Car {
   final int intervalDays;
   final DateTime? lastStartedAt;
   final String? lastStartedBy;
+  final CarType type;    // sedan when missing
+  final CarColor color;  // silver when missing
 }
 
 class StartRecord {

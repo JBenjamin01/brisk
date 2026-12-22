@@ -1,4 +1,5 @@
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/cars/domain/car_look.dart';
 import 'package:brisk/src/features/cars/presentation/car_detail_screen.dart';
 import 'package:brisk/src/features/cars/presentation/home_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,8 @@ void main() {
         interval,
       );
     }
+    await tester.ensureVisible(find.byKey(const Key('carForm.submit')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('carForm.submit')));
     await tester.pumpAndSettle();
   }
@@ -45,6 +48,25 @@ void main() {
 
       expect(find.text('Camioneta gris'), findsWidgets);
       expect(find.text('Cada 4 días'), findsOneWidget);
+    });
+
+    testWidgets('picks the type and color', (tester) async {
+      final repo = await tester.pumpApp(const HomeScreen());
+      await tester.tap(find.text('Agregar auto'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('carForm.name')), 'Hilux');
+
+      for (final key in ['carForm.type.pickup', 'carForm.color.red']) {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pump();
+      }
+      await enterForm(tester);
+
+      final car = (await repo.fetchCars()).single;
+      expect(car.type, CarType.pickup);
+      expect(car.color, CarColor.red);
     });
 
     testWidgets('validates the form', (tester) async {

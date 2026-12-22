@@ -504,5 +504,101 @@
   "scanQrNoCamera": "Brisk can't use the camera. You can type the code instead.",
   "@scanQrNoCamera": {
     "description": "Shown when the camera is unavailable or not allowed."
+  },
+  "carFormType": "Type",
+  "@carFormType": {
+    "description": "Car form: vehicle type."
+  },
+  "carFormColor": "Color",
+  "@carFormColor": {
+    "description": "Car form: paint color."
+  },
+  "carTypeSedan": "Sedan",
+  "@carTypeSedan": {
+    "description": "Vehicle type option."
+  },
+  "carTypeHatchback": "Hatchback",
+  "@carTypeHatchback": {
+    "description": "Vehicle type option."
+  },
+  "carTypeSuv": "SUV",
+  "@carTypeSuv": {
+    "description": "Vehicle type option."
+  },
+  "carTypePickup": "Pickup",
+  "@carTypePickup": {
+    "description": "Vehicle type option."
+  },
+  "carTypeVan": "Van",
+  "@carTypeVan": {
+    "description": "Vehicle type option."
+  },
+  "carTypeMotorcycle": "Motorcycle",
+  "@carTypeMotorcycle": {
+    "description": "Vehicle type option."
+  },
+  "carColorWhite": "White",
+  "@carColorWhite": {
+    "description": "Car color option."
+  },
+  "carColorSilver": "Silver",
+  "@carColorSilver": {
+    "description": "Car color option."
+  },
+  "carColorGray": "Gray",
+  "@carColorGray": {
+    "description": "Car color option."
+  },
+  "carColorBlack": "Black",
+  "@carColorBlack": {
+    "description": "Car color option."
+  },
+  "carColorRed": "Red",
+  "@carColorRed": {
+    "description": "Car color option."
+  },
+  "carColorWine": "Wine",
+  "@carColorWine": {
+    "description": "Car color option."
+  },
+  "carColorOrange": "Orange",
+  "@carColorOrange": {
+    "description": "Car color option."
+  },
+  "carColorYellow": "Yellow",
+  "@carColorYellow": {
+    "description": "Car color option."
+  },
+  "carColorGreen": "Green",
+  "@carColorGreen": {
+    "description": "Car color option."
+  },
+  "carColorBlue": "Blue",
+  "@carColorBlue": {
+    "description": "Car color option."
+  },
+  "carColorNavy": "Navy blue",
+  "@carColorNavy": {
+    "description": "Car color option."
+  },
+  "carColorBeige": "Beige",
+  "@carColorBeige": {
+    "description": "Car color option."
+  },
+  "carColorBrown": "Brown",
+  "@carColorBrown": {
+    "description": "Car color option."
+  },
+  "carLookDescription": "{color} {type}",
+  "@carLookDescription": {
+    "description": "Spoken description of the car picture, e.g. \"Red pickup\" (Spanish puts the type first).",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
   }
 }

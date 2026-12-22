@@ -1,4 +1,5 @@
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/cars/domain/car_look.dart';
 import 'package:brisk/src/features/cars/domain/start_record.dart';
 
 /// Persistence contract for the cars of the current household.
@@ -17,10 +18,21 @@ abstract interface class CarRepository {
   Stream<List<StartRecord>> watchHistory(String carId, {int limit = 15});
 
   /// Throws `ValidationException` when name or interval break the rules.
-  Future<Car> addCar({required String name, required int intervalDays});
+  Future<Car> addCar({
+    required String name,
+    required int intervalDays,
+    CarType type = Car.defaultType,
+    CarColor color = Car.defaultColor,
+  });
 
   /// Updates only the fields that are given.
-  Future<void> updateCar(String carId, {String? name, int? intervalDays});
+  Future<void> updateCar(
+    String carId, {
+    String? name,
+    int? intervalDays,
+    CarType? type,
+    CarColor? color,
+  });
 
   /// Deletes the car and its history.
   Future<void> deleteCar(String carId);

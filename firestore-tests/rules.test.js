@@ -262,6 +262,15 @@ describe('cars', () => {
     await assertFails(setDoc(carDoc(fs), { ...validCar(), extra: true }));
   });
 
+  test('type and color are optional and validated', async () => {
+    const fs = db('ana');
+    await assertSucceeds(setDoc(carDoc(fs, 'car3'), { ...validCar(), type: 'pickup', color: 'red' }));
+    await assertFails(setDoc(carDoc(fs, 'car4'), { ...validCar(), type: 'tank' }));
+    await assertFails(setDoc(carDoc(fs, 'car4'), { ...validCar(), color: '#ff0000' }));
+    await assertSucceeds(updateDoc(doc(fs, `households/${HOUSE}/cars/car1`), { type: 'van', color: 'navy' }));
+    await assertFails(updateDoc(doc(fs, `households/${HOUSE}/cars/car1`), { color: 'pink' }));
+  });
+
   test('createdAt is immutable', async () => {
     await assertFails(
       updateDoc(doc(db('ana'), `households/${HOUSE}/cars/car1`), { createdAt: Timestamp.fromMillis(0) }),

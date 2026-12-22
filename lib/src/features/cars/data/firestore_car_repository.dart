@@ -1,5 +1,6 @@
 import 'package:brisk/src/core/exceptions.dart';
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/cars/domain/car_look.dart';
 import 'package:brisk/src/features/cars/domain/car_repository.dart';
 import 'package:brisk/src/features/cars/domain/car_validation.dart';
 import 'package:brisk/src/features/cars/domain/start_record.dart';
@@ -49,7 +50,12 @@ final class FirestoreCarRepository implements CarRepository {
           );
 
   @override
-  Future<Car> addCar({required String name, required int intervalDays}) async {
+  Future<Car> addCar({
+    required String name,
+    required int intervalDays,
+    CarType type = Car.defaultType,
+    CarColor color = Car.defaultColor,
+  }) async {
     final cleanName = _validName(name);
     _validInterval(intervalDays);
     final ref = _cars.doc();
@@ -57,13 +63,21 @@ final class FirestoreCarRepository implements CarRepository {
       ref.set({
         'name': cleanName,
         'intervalDays': intervalDays,
+        'type': type.name,
+        'color': color.name,
         'lastStartedAt': null,
         'lastStartedBy': null,
         'lastStartId': null,
         'createdAt': FieldValue.serverTimestamp(),
       }),
     );
-    return Car(id: ref.id, name: cleanName, intervalDays: intervalDays);
+    return Car(
+      id: ref.id,
+      name: cleanName,
+      intervalDays: intervalDays,
+      type: type,
+      color: color,
+    );
   }
 
   @override
@@ -71,6 +85,8 @@ final class FirestoreCarRepository implements CarRepository {
     String carId, {
     String? name,
     int? intervalDays,
+    CarType? type,
+    CarColor? color,
   }) async {
     if (intervalDays != null) _validInterval(intervalDays);
     await _requireCar(carId);
@@ -78,6 +94,8 @@ final class FirestoreCarRepository implements CarRepository {
       _cars.doc(carId).update({
         if (name != null) 'name': _validName(name),
         'intervalDays': ?intervalDays,
+        'type': ?type?.name,
+        'color': ?color?.name,
       }),
     );
   }
@@ -165,7 +183,13 @@ final class FirestoreCarRepository implements CarRepository {
         (data['intervalDays'] as num?)?.toInt() ?? Car.defaultIntervalDays,
     lastStartedAt: (data['lastStartedAt'] as Timestamp?)?.toDate(),
     lastStartedBy: data['lastStartedBy'] as String?,
+    // Cars created before 1.3.0 have neither field.
+    type: _byName(CarType.values, data['type'], Car.defaultType),
+    color: _byName(CarColor.values, data['color'], Car.defaultColor),
   );
+
+  static T _byName<T extends Enum>(List<T> values, Object? name, T fallback) =>
+      values.where((value) => value.name == name).firstOrNull ?? fallback;
 
   static StartRecord _startFrom(
     String carId,

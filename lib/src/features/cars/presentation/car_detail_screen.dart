@@ -6,10 +6,12 @@ import 'package:brisk/src/features/cars/domain/car_schedule.dart';
 import 'package:brisk/src/features/cars/domain/start_record.dart';
 import 'package:brisk/src/features/cars/presentation/car_actions.dart';
 import 'package:brisk/src/features/cars/presentation/car_form_sheet.dart';
+import 'package:brisk/src/features/cars/presentation/car_look_labels.dart';
 import 'package:brisk/src/features/cars/presentation/cars_providers.dart';
 import 'package:brisk/src/features/cars/presentation/formatters.dart';
 import 'package:brisk/src/features/cars/presentation/record_start_flow.dart';
 import 'package:brisk/src/features/cars/presentation/widgets/car_card.dart';
+import 'package:brisk/src/features/cars/presentation/widgets/car_silhouette.dart';
 import 'package:brisk/src/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,10 +72,25 @@ class _CarDetail extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          Center(
+            child: Semantics(
+              label: l10n.carLookDescription(
+                carColorLabel(l10n, car.color),
+                carTypeLabel(l10n, car.type),
+              ),
+              child: CarSilhouette(
+                type: car.type,
+                color: car.color,
+                width: 240,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           CarCard(
             schedule: CarSchedule(car, now),
             now: now,
             onStarted: () => recordStartWithUndo(context, ref, car),
+            showSilhouette: false,
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(

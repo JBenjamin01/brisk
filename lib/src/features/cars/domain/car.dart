@@ -1,3 +1,4 @@
+import 'package:brisk/src/features/cars/domain/car_look.dart';
 import 'package:meta/meta.dart';
 
 /// A vehicle that has to be started regularly.
@@ -9,7 +10,12 @@ final class Car {
     required this.intervalDays,
     this.lastStartedAt,
     this.lastStartedBy,
+    this.type = defaultType,
+    this.color = defaultColor,
   });
+
+  static const CarType defaultType = CarType.sedan;
+  static const CarColor defaultColor = CarColor.silver;
 
   static const minIntervalDays = 1;
   static const maxIntervalDays = 60;
@@ -28,6 +34,12 @@ final class Car {
   /// Display name of the member who last started it.
   final String? lastStartedBy;
 
+  /// Kind of vehicle, for its silhouette.
+  final CarType type;
+
+  /// Paint color of the silhouette.
+  final CarColor color;
+
   bool get hasBeenStarted => lastStartedAt != null;
 
   Car copyWith({
@@ -35,6 +47,8 @@ final class Car {
     int? intervalDays,
     DateTime? Function()? lastStartedAt,
     String? Function()? lastStartedBy,
+    CarType? type,
+    CarColor? color,
   }) {
     return Car(
       id: id,
@@ -46,6 +60,8 @@ final class Car {
       lastStartedBy: lastStartedBy != null
           ? lastStartedBy()
           : this.lastStartedBy,
+      type: type ?? this.type,
+      color: color ?? this.color,
     );
   }
 
@@ -56,13 +72,23 @@ final class Car {
       other.name == name &&
       other.intervalDays == intervalDays &&
       other.lastStartedAt == lastStartedAt &&
-      other.lastStartedBy == lastStartedBy;
+      other.lastStartedBy == lastStartedBy &&
+      other.type == type &&
+      other.color == color;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, intervalDays, lastStartedAt, lastStartedBy);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    intervalDays,
+    lastStartedAt,
+    lastStartedBy,
+    type,
+    color,
+  );
 
   @override
   String toString() =>
-      'Car($id, $name, every $intervalDays d, last: $lastStartedAt by $lastStartedBy)';
+      'Car($id, $name, ${type.name}/${color.name}, every $intervalDays d, '
+      'last: $lastStartedAt by $lastStartedBy)';
 }

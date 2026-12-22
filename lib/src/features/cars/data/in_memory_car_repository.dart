@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:brisk/src/core/exceptions.dart';
 import 'package:brisk/src/core/ids.dart';
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/cars/domain/car_look.dart';
 import 'package:brisk/src/features/cars/domain/car_repository.dart';
 import 'package:brisk/src/features/cars/domain/car_validation.dart';
 import 'package:brisk/src/features/cars/domain/start_record.dart';
@@ -48,12 +49,19 @@ final class InMemoryCarRepository implements CarRepository {
       );
 
   @override
-  Future<Car> addCar({required String name, required int intervalDays}) async {
+  Future<Car> addCar({
+    required String name,
+    required int intervalDays,
+    CarType type = Car.defaultType,
+    CarColor color = Car.defaultColor,
+  }) async {
     _validate(name: name, intervalDays: intervalDays);
     final car = Car(
       id: _ids.next(),
       name: CarValidation.normalizeName(name),
       intervalDays: intervalDays,
+      type: type,
+      color: color,
     );
     _cars[car.id] = car;
     _notify();
@@ -65,12 +73,16 @@ final class InMemoryCarRepository implements CarRepository {
     String carId, {
     String? name,
     int? intervalDays,
+    CarType? type,
+    CarColor? color,
   }) async {
     final car = _require(carId);
     _validate(name: name, intervalDays: intervalDays);
     _cars[carId] = car.copyWith(
       name: name == null ? null : CarValidation.normalizeName(name),
       intervalDays: intervalDays,
+      type: type,
+      color: color,
     );
     _notify();
   }

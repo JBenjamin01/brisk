@@ -34,6 +34,8 @@ remembers who started which one, or when. Brisk keeps that answer in one shared 
 - **Urgency at a glance.** Cars are sorted by what needs attention first: overdue, due today, then upcoming.
 - **One tap to log a start.** "I started it" resets the schedule, with undo. Missed one? Record a start
   at another time.
+- **Recognize each car at a glance.** Pick its type (sedan, hatchback, SUV, pickup, van, motorcycle) and
+  color, and Brisk draws it.
 - **Shared by the household.** Create a household and invite the family with a short code. Everyone sees
   the same cars and who started them, in real time.
 - **Reminders that just work.** A notification on the day a car is due, at the time you choose, even when
