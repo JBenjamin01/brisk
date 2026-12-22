@@ -34,9 +34,34 @@ Work is tracked as GitHub issues grouped in milestones. Each milestone ends in a
 - App icon, splash screen, store-style screenshots in the README.
 - Installation guide for family members.
 
+## v1.1.0 — Make it yours
+
+- Settings screen: language and light / dark theme.
+- Notification buttons ("I started it", "Remind me in 1 hour") and an optional heads-up the day before.
+- Reminder sounds (bundled CC0 sounds, the phone's, or a custom file), vibration patterns, alarm mode.
+- Engine sound when recording a start.
+
+## v1.2.0 — Invitations
+
+- Invitation links that open Brisk with the code filled in (Android App Links), with a web fallback on
+  Firebase Hosting.
+- QR code on the household screen and a scanner in the join form.
+
+## v1.3.0 — Look
+
+- Car body type and color, drawn as a silhouette on the home screen and in the car detail.
+- Photos for the household and each member, compressed on the phone and stored in Firestore.
+
+## v1.4.0 — Maintenance
+
+- Maintenance log per car: kind, date, odometer, cost and note.
+- Last time each kind was done, latest odometer reading, log filtered by kind.
+- Maintenance reminders every N months and/or N km, with a notification on the due day.
+
 ## Later
 
-- Home screen widget.
-- Mileage / driving-time reminders.
+- Home screen widget with the cars that need starting.
+- Spending summary per car from the maintenance costs.
+- Export the maintenance log (CSV / PDF).
 - iOS build.
-- Real-time cancellation via Cloud Functions + FCM.
+- Real-time cancellation via Cloud Functions + FCM (needs the paid Blaze plan).
