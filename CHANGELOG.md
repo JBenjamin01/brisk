@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+### Added
+
+- Car type and color: pick a body (sedan, hatchback, SUV, pickup, van, motorcycle) and one of 13
+  colors. Each car shows its silhouette in that color on the home screen and in its details, so you
+  recognize it at a glance.
+- Photos for the household and for each member, from the gallery or the front camera. They are
+  compressed on the phone before upload, and leaving a household deletes your own.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
@@ -109,7 +119,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Material 3 light/dark theme with urgency colors.
 - Spanish and English localization; Spanish is the fallback.
 
-[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/JBenjamin01/brisk/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/JBenjamin01/brisk/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/JBenjamin01/brisk/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JBenjamin01/brisk/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/JBenjamin01/brisk/compare/v0.4.0...v1.0.0
