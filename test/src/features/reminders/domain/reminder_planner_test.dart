@@ -1,4 +1,5 @@
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/maintenance/domain/service_record.dart';
 import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_planner.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
@@ -277,6 +278,57 @@ void main() {
     test('is a non-negative 31-bit integer', () {
       final id = ReminderPlanner.reminderId('xyz', DateTime(2026));
       expect(id, inInclusiveRange(0, 0x7fffffff));
+    });
+  });
+
+  group('maintenance', () {
+    final started = car(last: DateTime(2026, 6, 9, 18));
+
+    test('reminds once, at the reminder time of the due day', () {
+      final plan = planner.plan(
+        [started],
+        now: morning,
+        settings: settings,
+        services: [
+          (carId: 'c1', kind: ServiceKind.oil, dueDate: DateTime(2026, 6, 20)),
+        ],
+      );
+
+      final service = plan.where((r) => r.kind == ReminderKind.service);
+      expect(service.single.fireAt, DateTime(2026, 6, 20, 8));
+      expect(service.single.service, ServiceKind.oil);
+      expect(service.single.carName, 'Camioneta');
+      expect(
+        service.single.id,
+        ReminderPlanner.serviceId('c1', 'oil', DateTime(2026, 6, 20)),
+      );
+    });
+
+    test('a due day that passed, or of a deleted car, is not reminded', () {
+      final plan = planner.plan(
+        [started],
+        now: later,
+        settings: settings,
+        services: [
+          (carId: 'c1', kind: ServiceKind.oil, dueDate: DateTime(2026, 6, 10)),
+          (carId: 'c1', kind: ServiceKind.tires, dueDate: DateTime(2026, 5, 2)),
+          (carId: 'gone', kind: ServiceKind.oil, dueDate: DateTime(2026, 7, 2)),
+        ],
+      );
+
+      expect(plan.where((r) => r.kind == ReminderKind.service), isEmpty);
+    });
+
+    test('nothing when reminders are off', () {
+      final plan = planner.plan(
+        [started],
+        now: morning,
+        settings: settings.copyWith(enabled: false),
+        services: [
+          (carId: 'c1', kind: ServiceKind.oil, dueDate: DateTime(2026, 6, 20)),
+        ],
+      );
+      expect(plan, isEmpty);
     });
   });
 }

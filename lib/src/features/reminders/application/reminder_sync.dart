@@ -1,5 +1,6 @@
 import 'package:brisk/src/core/clock.dart';
 import 'package:brisk/src/features/cars/domain/car.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_planner.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_scheduler.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
@@ -19,7 +20,12 @@ final class ReminderSync {
   final SnoozeStore _snoozes;
   final ReminderPlanner _planner;
 
-  Future<void> sync(Iterable<Car> cars, ReminderSettings settings) async {
+  /// [services] are the maintenance plans that come due by date.
+  Future<void> sync(
+    Iterable<Car> cars,
+    ReminderSettings settings, {
+    Iterable<ServiceDue> services = const [],
+  }) async {
     final now = _clock.now();
     await _scheduler.apply(
       _planner.plan(
@@ -27,6 +33,7 @@ final class ReminderSync {
         now: now,
         settings: settings,
         snoozes: await _snoozes.load(now),
+        services: services,
       ),
       settings,
     );

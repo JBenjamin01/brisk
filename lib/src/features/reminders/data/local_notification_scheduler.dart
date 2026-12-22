@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:brisk/src/features/maintenance/presentation/service_labels.dart';
 import 'package:brisk/src/features/reminders/data/notification_actions.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
 import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
@@ -160,6 +161,8 @@ final class LocalNotificationScheduler implements ReminderScheduler {
     );
     // A heads-up for tomorrow has nothing to snooze: the car is not due yet.
     final upcoming = _details(l10n, settings);
+    // Maintenance is not done from a notification: no buttons.
+    final service = _details(l10n, settings, buttons: false);
 
     for (final reminder in plan) {
       final (title, body) = switch (reminder.kind) {
@@ -175,13 +178,22 @@ final class LocalNotificationScheduler implements ReminderScheduler {
           l10n.reminderOverdueTitle(reminder.carName),
           l10n.reminderOverdueBody(reminder.daysOverdue),
         ),
+        ReminderKind.service => (
+          l10n.reminderServiceTitle(
+            serviceKindLabel(l10n, reminder.service!),
+            reminder.carName,
+          ),
+          l10n.reminderServiceBody,
+        ),
       };
       await plugin.zonedSchedule(
         id: reminder.id,
         scheduledDate: tz.TZDateTime.from(reminder.fireAt, tz.local),
-        notificationDetails: reminder.kind == ReminderKind.upcoming
-            ? upcoming
-            : pending,
+        notificationDetails: switch (reminder.kind) {
+          ReminderKind.upcoming => upcoming,
+          ReminderKind.service => service,
+          ReminderKind.due || ReminderKind.overdue => pending,
+        },
         androidScheduleMode: exact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,

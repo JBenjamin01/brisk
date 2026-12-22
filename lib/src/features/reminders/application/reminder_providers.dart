@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:brisk/src/core/providers.dart';
 import 'package:brisk/src/features/cars/presentation/cars_providers.dart';
 import 'package:brisk/src/features/household/application/session_controller.dart';
+import 'package:brisk/src/features/maintenance/application/maintenance_providers.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/local_notification_scheduler.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
@@ -80,8 +82,23 @@ final snoozeStoreProvider = Provider<SnoozeStore>(
   (ref) => SharedPreferencesSnoozeStore(),
 );
 
-/// Keeps scheduled notifications in step with the household's cars while the
-/// app runs. Listen to it once from the app root.
+/// Maintenance plans that come due by date, for the reminders. A log that
+/// cannot be read (e.g. offline before the first sync) counts as no plans,
+/// so car reminders keep working; `null` while still loading.
+final serviceDuesProvider = Provider<List<ServiceDue>?>((ref) {
+  final plans = ref.watch(servicePlansProvider);
+  final services = ref.watch(servicesProvider);
+  if (plans.isLoading || services.isLoading) return null;
+  // Due dates only depend on the log, not on the current time.
+  return serviceDues(
+    plans.value ?? const [],
+    services.value ?? const [],
+    ref.watch(clockProvider).now(),
+  );
+});
+
+/// Keeps scheduled notifications in step with the household's cars and
+/// maintenance plans while the app runs. Listen to it once from the app root.
 final reminderAutoSyncProvider = Provider<void>((ref) {
   final sync = ref.watch(reminderSyncProvider);
   // Wait for the stored settings; the provider runs again once loaded.
@@ -107,9 +124,11 @@ final reminderAutoSyncProvider = Provider<void>((ref) {
     run(sync.clear);
     return;
   }
+  final dues = ref.watch(serviceDuesProvider);
+  if (dues == null) return;
   ref.listen(carsProvider, (_, next) {
     if (next case AsyncData(:final value)) {
-      run(() => sync.sync(value, settings));
+      run(() => sync.sync(value, settings, services: dues));
     }
   }, fireImmediately: true);
 });

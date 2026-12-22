@@ -8,10 +8,15 @@ import 'package:brisk/src/features/household/application/session_controller.dart
 import 'package:brisk/src/features/household/data/household_providers.dart';
 import 'package:brisk/src/features/household/data/session_stores.dart';
 import 'package:brisk/src/features/household/domain/session.dart';
+import 'package:brisk/src/features/maintenance/application/maintenance_providers.dart';
+import 'package:brisk/src/features/maintenance/data/in_memory_maintenance_repository.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
+import 'package:brisk/src/features/maintenance/domain/service_record.dart';
 import 'package:brisk/src/features/reminders/application/reminder_providers.dart';
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/reminder_settings_stores.dart';
 import 'package:brisk/src/features/reminders/data/snooze_stores.dart';
+import 'package:brisk/src/features/reminders/domain/planned_reminder.dart';
 import 'package:brisk/src/features/reminders/domain/reminder_settings.dart';
 import 'package:brisk/src/features/settings/application/app_preferences_providers.dart';
 import 'package:brisk/src/features/settings/data/app_preferences_stores.dart';
@@ -64,8 +69,20 @@ void main() {
     late ProviderContainer container;
     late InMemoryReminderSettingsStore settingsStore;
     late InMemorySnoozeStore snoozes;
+    late InMemoryMaintenanceRepository maintenance;
 
     setUp(() async {
+      maintenance = InMemoryMaintenanceRepository(
+        seed: [
+          ServiceRecord(
+            id: 'oil',
+            carId: 'c1',
+            kind: ServiceKind.oil,
+            doneAt: DateTime(2026, 3, 12, 18),
+            by: 'Ana',
+          ),
+        ],
+      );
       scheduler = FakeReminderScheduler();
       settingsStore = InMemoryReminderSettingsStore();
       snoozes = InMemorySnoozeStore();
@@ -86,9 +103,11 @@ void main() {
             InMemoryAppPreferencesStore(),
           ),
           snoozeStoreProvider.overrideWithValue(snoozes),
+          maintenanceRepositoryProvider.overrideWithValue(maintenance),
         ],
       );
       addTearDown(container.dispose);
+      addTearDown(maintenance.dispose);
       addTearDown(cars.dispose);
       await container.read(sessionProvider.future);
       container.listen(reminderAutoSyncProvider, (_, _) {});
@@ -157,6 +176,24 @@ void main() {
       await pumpEventQueue();
 
       expect(scheduler.settings.last, settings);
+    });
+
+    test('includes maintenance plans that come due by date', () async {
+      expect(
+        scheduler.last!.where((r) => r.kind == ReminderKind.service),
+        isEmpty,
+      );
+
+      await maintenance.savePlan(
+        const ServicePlan(carId: 'c1', kind: ServiceKind.oil, everyMonths: 6),
+      );
+      await pumpEventQueue();
+
+      final service = scheduler.last!.where(
+        (r) => r.kind == ReminderKind.service,
+      );
+      expect(service.single.fireAt, DateTime(2026, 9, 12, 8));
+      expect(service.single.service, ServiceKind.oil);
     });
   });
 }

@@ -4,6 +4,8 @@ import 'package:brisk/firebase_options.dart';
 import 'package:brisk/src/core/clock.dart';
 import 'package:brisk/src/features/cars/data/firestore_car_repository.dart';
 import 'package:brisk/src/features/household/data/session_stores.dart';
+import 'package:brisk/src/features/maintenance/data/firestore_maintenance_repository.dart';
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/reminders/application/reminder_sync.dart';
 import 'package:brisk/src/features/reminders/data/local_notification_scheduler.dart';
 import 'package:brisk/src/features/reminders/data/notifications_platform.dart';
@@ -48,7 +50,8 @@ void reminderCallbackDispatcher() {
   });
 }
 
-/// Reads the household's cars once and re-applies the reminder plan.
+/// Reads the household's cars and maintenance plans once and re-applies the
+/// reminder plan.
 Future<void> syncRemindersInBackground() async {
   await _ensureFirebase();
   final preferences = await SharedPreferencesAppPreferencesStore().load();
@@ -69,7 +72,25 @@ Future<void> syncRemindersInBackground() async {
   await sync.sync(
     await household.repository.fetchCars(),
     await SharedPreferencesReminderSettingsStore().load(),
+    services: await _serviceDues(household.maintenance),
   );
+}
+
+/// Maintenance plans due by date; none if the log cannot be read, so car
+/// reminders still go out.
+Future<List<ServiceDue>> _serviceDues(
+  FirestoreMaintenanceRepository maintenance,
+) async {
+  try {
+    return serviceDues(
+      await maintenance.fetchPlans(),
+      await maintenance.fetchServices(),
+      DateTime.now(),
+    );
+  } on Object catch (error) {
+    debugPrint('Maintenance reminders skipped: $error');
+    return const [];
+  }
 }
 
 /// Records a start of [carId] now, outside the app (from a notification).
@@ -98,7 +119,13 @@ Future<void> _ensureFirebase() async {
 
 /// The cars of this device's household, or `null` when signed out or not in
 /// a household.
-Future<({FirestoreCarRepository repository, String memberName})?>
+Future<
+  ({
+    FirestoreCarRepository repository,
+    FirestoreMaintenanceRepository maintenance,
+    String memberName,
+  })?
+>
 _householdCars() async {
   final user = await FirebaseAuth.instance.authStateChanges().first;
   final session = await SharedPreferencesSessionStore().load();
@@ -106,6 +133,11 @@ _householdCars() async {
   if (user == null || householdId == null) return null;
   return (
     repository: FirestoreCarRepository(
+      FirebaseFirestore.instance,
+      householdId: householdId,
+      uid: user.uid,
+    ),
+    maintenance: FirestoreMaintenanceRepository(
       FirebaseFirestore.instance,
       householdId: householdId,
       uid: user.uid,
