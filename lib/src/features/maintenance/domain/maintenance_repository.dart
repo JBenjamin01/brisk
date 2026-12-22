@@ -1,3 +1,4 @@
+import 'package:brisk/src/features/maintenance/domain/service_plan.dart';
 import 'package:brisk/src/features/maintenance/domain/service_record.dart';
 
 /// Persistence contract for the maintenance log of the current household.
@@ -19,4 +20,16 @@ abstract interface class MaintenanceRepository {
   Future<void> restoreService(ServiceRecord record);
 
   Future<void> deleteService(String serviceId);
+
+  /// Every reminder plan of the household, now and after each change.
+  Stream<List<ServicePlan>> watchPlans();
+
+  /// Reads every plan once. Used by background work.
+  Future<List<ServicePlan>> fetchPlans();
+
+  /// Creates or replaces the plan of its car and kind. Throws
+  /// `ValidationException` when an interval is out of range.
+  Future<void> savePlan(ServicePlan plan);
+
+  Future<void> deletePlan(String carId, ServiceKind kind);
 }
