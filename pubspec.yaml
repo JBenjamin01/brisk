@@ -33,7 +33,7 @@ dependencies:
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   timezone: 0.11.2
-  workmanager: 0.10.10
+  workmanager: 0.10.11
 
 dev_dependencies:
   fake_cloud_firestore: ^4.5.0
