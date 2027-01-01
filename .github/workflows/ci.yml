@@ -69,7 +69,7 @@ jobs:
 
       # Caches Gradle dependencies across runs, so builds rarely hit Maven
       # Central (which rate-limits shared runners).
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - uses: subosito/flutter-action@v2
         with:
